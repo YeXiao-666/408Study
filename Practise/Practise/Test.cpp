@@ -2,8 +2,362 @@
 
 #include <vector>
 #include <string>
+#include <bitset>
 using namespace std;
+#define MaxSize 20
+typedef struct node
+{
+    int data;
+    struct node* link;
+}NODE;
 
+struct LinkNode
+{
+    int data;
+    LinkNode* link;
+
+    LinkNode(int val = 0, LinkNode* next = nullptr) : data(val), link(next) {}
+};
+
+#pragma region 图的遍历算法
+
+//邻接矩阵
+struct GraphMatrix
+{
+    int n, e;
+    int adjMatrix[MaxSize][MaxSize];
+};
+// ==================== 2. 邻接表实现（静态数组模拟链表） ====================
+struct Edge {
+    int to;       // 目标顶点
+    int next;     // 同起点的下一条边在 edges 中的下标
+};
+// 2. 邻接表 (Adjacency List)
+typedef struct ArcNode {   // 边节点
+    int adjvex;            // 该弧所指向的顶点的位置
+    struct ArcNode* next;  // 指向下一条弧的指针
+    // int weight;         // 网的边权值，此处视无权图省略
+} ArcNode;
+
+typedef struct {           // 顶点表节点
+    int data;              // 顶点信息
+    ArcNode* firstarc;     // 指向第一条依附该顶点的弧的指针
+} VNode, AdjList[MaxSize]; //邻接表的的顶点 即VNode数组
+
+typedef struct {
+    AdjList vertices;      // 邻接表
+    int n, e;              // 顶点数 n, 边数 e
+} ALGraph;               //提供邻接表的边 顶点信息
+
+// 全局访问标记数组
+bool visited[MaxSize];
+
+
+// 邻接矩阵的 DFS
+void DFS_M(GraphMatrix G, int cur) {
+    cout << "DFS访问 : " << cur << " " << endl;             // 访问初始顶点 (伪代码，比如 printf)
+    visited[cur] = true;     // 标记为已访问
+
+    // 扫描邻接矩阵的第 v 行 , 先搜 该起始节点 v --> 出度 相连的节点 
+
+    for (int i = 0; i < G.n; ++i)
+    {
+        if (G.adjMatrix[cur][i] == 1 && !visited[i]) DFS_M(G, i);
+    }
+    //cout << "退栈前，逆拓扑序列：DFS访问 : " << cur << " " << endl;
+}
+
+// 邻接表 DFS 核心
+void DFS_AdjT(AdjList adj, int cur)
+{
+    cout << "AdjList DFS邻接表访问 : " << cur << " " << endl;             // 访问初始顶点 (伪代码，比如 printf)
+    visited[cur] = true;     // 标记为已访问
+
+    // 扫描邻接矩阵的第 v 行 , 先搜 该起始节点 v --> 出度 相连的节点 
+    ArcNode* node = adj[cur].firstarc;
+    // 【修复】必须遍历整个链表，在内部判断
+    for (; node; node = node->next) {
+        if (!visited[node->adjvex])
+            DFS_AdjT(adj, node->adjvex);
+
+    }
+    //cout << "退栈前，逆拓扑序列：DFS访问 : " << cur << " " << endl;
+}
+
+// 邻接矩阵 DFS 包装 (处理非连通)
+void DFS(GraphMatrix G, int cur = 0)
+{
+    for (int i = 0; i < G.n; ++i) visited[i] = false;
+
+    DFS_M(G, cur);
+    for (int i = 0; i < G.n; ++i)
+    {
+        if (!visited[i])
+        {
+            cout << " 调用 Call DFS " << endl;
+            if (!visited[i]) DFS_M(G, i);
+        }
+
+        // 【重要考点】这里调用 DFS/BFS 的次数，等于该无向图的连通分量个数！
+    }
+    cout << endl;
+}
+
+// 邻接表 DFS 包装 (处理非连通)
+void DFS_ALG(ALGraph G, int start = 0) {
+    for (int i = 0; i < G.n; ++i) visited[i] = false;
+    DFS_AdjT(G.vertices, start);
+
+    for (int i = 0; i < G.n; ++i) {
+
+        if (!visited[i])
+        {
+            cout << " 调用 Call DFS " << endl;
+            DFS_AdjT(G.vertices, i);
+        }
+
+    }
+    cout << endl;
+}
+
+// 邻接矩阵 BFS 核心
+void BFS_M(GraphMatrix G, int cur = 0)
+{
+    int* queue = new int[G.n];
+    int front = 0, rear = 0;
+
+    cout << "邻接矩阵BFS访问 : " << cur << " " << endl;
+    //入队前必须 ！！！标记已经访问！！！
+    visited[cur] = true;
+    queue[rear++] = cur;
+    while (rear != front)
+    {
+        //队头元素
+        int top = queue[front++];//front++出队
+
+        for (int i = 0; i < G.n; ++i)
+        {
+            if (G.adjMatrix[top][i] == 1 && !visited[i])
+            {
+                cout << "邻接矩阵BFS访问 : " << i << " " << endl;
+                //入队前必须 ！！！标记已经访问！！！
+                visited[i] = true;
+                queue[rear++] = i;
+            }
+        }
+    }
+    delete[] queue;
+}
+
+void BFS_AdjT(ALGraph adj, int cur = 0)
+{
+    int* queue = new int[adj.n];
+    int front = 0, rear = 0;
+    cout << "BFS AdjList 邻接表访问 : " << cur << " " << endl;             // 访问初始顶点 (伪代码，比如 printf)
+    visited[cur] = true;     // 标记为已访问
+    queue[rear++] = cur;
+
+    while (rear != front)
+    {
+        //队头元素
+        int top = queue[front++];//front++出队
+
+        // 扫描邻接矩阵的第 v 行 , 先搜 该起始节点 v --> 出度 相连的节点 
+        ArcNode* node = adj.vertices[top].firstarc;
+        for (; node; node = node->next)
+        {
+            if (!visited[node->adjvex])
+            {
+                visited[node->adjvex] = true;
+                cout << "BFS AdjList 邻接表访问 : " << node->adjvex << " " << endl;
+                queue[rear++] = node->adjvex;
+            }
+
+
+        }
+    }
+    //释放开辟的堆空间
+    delete[] queue;
+    //cout << "退栈前，逆拓扑序列：BFS访问 : " << cur << " " << endl;
+}
+
+void BFS(GraphMatrix G, int cur = 0)
+{
+    for (int i = 0; i < G.n; ++i)visited[i] = false;
+    cout << "BFS_M 遍历序列: ";
+    for (int i = 0; i < G.n; ++i)
+    {
+        if (!visited[i])
+        {
+            cout << " 调用 Call BFS " << endl;
+            BFS_M(G, i);
+        }
+    }
+    cout << endl;
+}
+void BFS_ALG(ALGraph G, int start = 0) {
+    for (int i = 0; i < G.n; ++i) visited[i] = false;
+    cout << "BFS_AL 遍历序列: ";
+    BFS_AdjT(G, start);
+    for (int i = 0; i < G.n; ++i)
+    {
+        if (!visited[i])
+        {
+            cout << " 调用 Call BFS " << endl;
+            BFS_AdjT(G, i);
+        }
+    }
+    cout << endl;
+}
+
+// ==================== 构建测试图 ====================
+
+// 辅助函数：为无向图邻接矩阵添加边
+void addEdgeM(GraphMatrix& G, int u, int v) {
+    G.adjMatrix[u][v] = 1;
+    G.adjMatrix[v][u] = 1;
+}
+
+// 辅助函数：为无向图邻接表添加边 (头插法)
+void addEdgeAL(ALGraph& G, int u, int v) {
+    ArcNode* node1 = new ArcNode{ v, G.vertices[u].firstarc };
+    G.vertices[u].firstarc = node1;
+
+    ArcNode* node2 = new ArcNode{ u, G.vertices[v].firstarc };
+    G.vertices[v].firstarc = node2;
+}
+
+// 辅助函数：初始化图
+void initGraphs(GraphMatrix& GM, ALGraph& ALG, int n) {
+    GM.n = ALG.n = n;
+    GM.e = ALG.e = 0;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            GM.adjMatrix[i][j] = 0;
+        }
+        ALG.vertices[i].data = i;
+        ALG.vertices[i].firstarc = NULL;
+    }
+}
+
+#pragma endregion
+struct TreeNode {
+    int data;
+    TreeNode* left, * right;
+    TreeNode(int d) : data(d), left(nullptr), right(nullptr) {}
+};
+#pragma region 二叉搜索树
+/// <summary>
+/// 线索二叉树,线索化及其遍历
+/// </summary>
+struct ThreadNode
+{
+    int ltag, rtag;
+    ThreadNode* left, * right, * parent;
+    int data;
+};
+
+namespace InThread
+{
+    /// <summary>
+    /// 中序线索化
+    /// </summary>
+    /// <param name="root"></param>
+    /// <param name="pre"></param>
+    void InThread(ThreadNode* root, ThreadNode* pre)
+    {
+        if (!root)return;
+        //先线索化左子树
+        InThread(root->left, pre);
+        //左子树为空, 将左指针线索化,指向前驱节点pre
+        if (!root->left)
+        {
+            root->left = pre;
+            root->ltag = 1;
+        }
+        //右子树为空,pre节点的后继为,  根节点   LNR 
+        if (pre != nullptr && pre->right == nullptr)
+        {
+            pre->right = root;
+            pre->rtag = 1;
+        }
+        pre = root;
+        InThread(root->right, pre);
+    }
+    ThreadNode* LastNode(ThreadNode* root)
+    {
+        while (root->right)root = root->right;
+        return root;
+    }
+    ThreadNode* FirstNode(ThreadNode* root)
+    {
+        while (root->left)root = root->left;
+        return root;
+    }
+    ///中序前驱
+    ThreadNode* PreNode(ThreadNode* root)
+    {
+        //左子树最右下节点
+        if (root->ltag == 0) return LastNode(root->left);
+        //直接返回线索节点
+        else return root->left;
+    }
+    ///中序后继
+    ThreadNode* NextNode(ThreadNode* root)
+    {
+        //右子树最左下节点
+        if (root->rtag == 0) return FirstNode(root->right);
+        //直接返回线索节点
+        else return root->right;
+    }
+    void CreateInThread(ThreadNode* root)
+    {
+        ThreadNode* pre = nullptr;
+        InThread(root, pre);
+        if (pre && pre->right == nullptr)
+        {
+            pre->rtag = 1;
+        }
+    }
+}
+
+/// <summary>
+/// 先序线索二叉树
+/// </summary>
+/// <param name="root"></param>
+/// <param name="pre"></param>
+void PreThread(ThreadNode* root, ThreadNode* pre)
+{
+    if (!root)return;
+    if (!root->left)
+    {
+        root->left = pre;
+        root->ltag = 1;
+    }
+
+    if (pre != nullptr && pre->right == nullptr)
+    {
+        pre->right = root;
+        pre->rtag = 1;
+    }
+    pre = root;
+    // 2. 只有在 left 是真实孩子时才递归左子树 (防止环形引用)
+    if (root->ltag == 0) {
+        PreThread(root->left, pre);
+    }
+    // 3. 只有在 right 是真实孩子时才递归右子树
+    if (root->rtag == 0) {
+        PreThread(root->right, pre);
+    }
+}
+
+//先序后继
+ThreadNode* NextNode(ThreadNode* root)
+{
+    if (root->ltag == 0) return root->left;
+    else return root->right;
+}
+#pragma endregion
 #pragma region 线性表
 
 #pragma endregion
@@ -302,7 +656,7 @@ void InsertSort2(int a[], int n)
     }
 }
 
-void QuickSort(int a[], int l, int r)
+void QuickSort(int *a, int l, int r)
 {
     if (l >= r)return;
 
@@ -327,7 +681,7 @@ void MergeSort(int a[], int l, int r)
     MergeSort(a, l, m);
     MergeSort(a, m+1, r);
 
-    int* tmp = new int[r-l+1];
+    int* tmp = new int[r-l+1](); // 初始化为0
     for (int i = l; i <= r; ++i)tmp[i - l] = a[i];
 
     int i = 0, j = m - l + 1;
@@ -357,6 +711,128 @@ void ShellSort(int a[], int n, int step)
         }
     }
 }
+
+void CountSort(int a[], int res[], int n, int k)
+{
+    int* C = new int[k]();
+
+    for (int i = 0; i < n; ++i)
+    {
+        C[a[i]]++;
+    }
+    for (int i = 1; i < k; ++i)
+    {
+        C[i] += C[i - 1];
+    }
+    for (int i = n - 1; i >= 0; --i)
+    {
+        res[C[a[i]] - 1] = a[i];
+        C[a[i]]--;
+    }
+}
+
+#pragma region 链表的归并排序
+// 创建带头结点的单链表
+LinkNode* CreateList(const std::vector<int>& arr) {
+    LinkNode* head = new LinkNode(); // 头结点，data 不用
+    LinkNode* tail = head;
+    for (int x : arr) {
+        tail->link = new LinkNode(x);
+        tail = tail->link;
+    }
+    return head;
+}
+
+// 打印带头结点的单链表
+void PrintList(LinkNode* head) {
+    LinkNode* p = head->link;
+    while (p) {
+        std::cout << p->data << " ";
+        p = p->link;
+    }
+    std::cout << std::endl;
+}
+
+// 释放带头结点的单链表
+void FreeList(LinkNode* head) {
+    while (head) {
+        LinkNode* tmp = head;
+        head = head->link;
+        delete tmp;
+    }
+}
+LinkNode* MergeSortList(LinkNode* L1, LinkNode* L2)
+{
+    if (!L1)return L2;
+    if (!L2)return L1;
+    //不可用未初始化的指针
+    LinkNode dummy;
+    LinkNode* cur = &dummy;
+    LinkNode* l = L1->link;
+    LinkNode* r = L2->link;
+
+    while (l && r)
+    {
+        if (l->data <= r->data)
+        {
+            cur->link = l;
+            l = l->link;
+            cur = cur->link;
+        }
+        else
+        {
+            cur->link = r;
+            r = r->link;
+            cur = cur->link;
+        }
+    }
+    cur->link = l ? l : r;
+    // 复用 L1 作为结果头结点，释放 L2 的头结点
+    L1->link = dummy.link;
+    delete L2;
+    return L1;
+}
+
+LinkNode* MergeSortSL(LinkNode* L)
+{
+    //使用快慢指针递归，必须要有的函数头！！！！
+    if (!L || !L->link || !L->link->link)return L;
+    LinkNode* fast = L->link, *slow = L->link;
+    while (fast->link && fast->link->link)
+    {
+        fast = fast->link->link;
+        slow = slow->link;
+    }
+    LinkNode* mid = slow->link;
+    // 为后半部分创建头结点，保证递归统一处理带头结点链表
+    LinkNode* rh = new LinkNode();
+    rh->link = mid;
+    slow->link = nullptr;
+
+    LinkNode* left = MergeSortSL(L);
+    LinkNode* right = MergeSortSL(rh);
+    return MergeSortList(left, right);
+}
+
+// 测试一个案例
+void TestOne(const std::string& name, const std::vector<int>& arr) {
+    LinkNode* head = CreateList(arr);
+
+    std::cout << "【" << name << "】" << std::endl;
+    std::cout << "输入: ";
+    PrintList(head);
+
+    head = MergeSortSL(head);
+
+    std::cout << "输出: ";
+    PrintList(head);
+    std::cout << std::endl;
+
+    FreeList(head);
+}
+#pragma endregion
+
+
 #pragma endregion
 
 #pragma region 并查集UFS
@@ -502,147 +978,6 @@ void Union(int x, int y) {
 //    PrintArray("  => Union完成后的状态:");
 //}
 #pragma endregion
-
-#pragma region 25年最大乘积
-void CalMulSum(int a[], int res[], int n)
-{
-    int NerMax = INT_MAX;
-    int PosMax = INT_MIN;
-    int PosMaxi = -1;
-    int NerMaxi = -1;
-
-
-    for (int i = 0; i < n; ++i)
-    {
-
-        //////!!!!!!! 
-        if (NerMaxi < i || PosMaxi < i)
-        {
-            NerMax = INT_MAX;
-            PosMax = INT_MIN;
-            for (int k = i; k < n; ++k)
-            {
-                /////!!!!!!!
-
-                ///////!!!!!!!
-                if (NerMax > a[k])
-                {
-                    NerMaxi = k;
-                    NerMax = a[k];
-                }
-
-                if (PosMax < a[k])
-                {
-                    PosMax = a[k];
-                    PosMaxi = k;
-                }
-
-            }
-        }
-
-        //////!!!!!!!
-        if (a[i] < 0) res[i] = a[i] * NerMax;
-        else res[i] = a[i] * PosMax;
-    }
-    for (int i = 0; i < n; ++i)
-    {
-        cout << res[i] << " ";
-    }
-}
-void CalMulSumPro(int a[], int res[], int n)
-{
-    int NerMax = a[n - 1];
-    int PosMax = a[n - 1];
-    for (int i = n - 1; i >= 0; --i)
-    {
-
-        //////!!!!!!! 
-        if (NerMax > a[i]) NerMax = a[i];
-        if (PosMax < a[i]) PosMax = a[i];
-        //////!!!!!!!
-        if (a[i] < 0) res[i] = a[i] * NerMax;
-        else res[i] = a[i] * PosMax;
-    }
-    for (int i = 0; i < n; ++i)
-    {
-        cout << res[i] << " ";
-    }
-}
-// 辅助函数：打印原始数组
-void printArray(int a[], int n) {
-    cout << "原数组:   ";
-    for (int i = 0; i < n; ++i) {
-        cout << a[i] << " ";
-    }
-    cout << endl;
-}
-#pragma endregion
-
-#pragma region 2010算法数组循环左移p真题
-
-void MyReverseArray(int a[], int l, int r)
-{
-    //循环次数向上取整
-    for (int i = 0; i < (r-l+1)/2; ++i)
-    {
-        swap(a[l+i],a[r - i]);
-    }
-}
-void ReverseArray(int a[], int b, int e)
-{
-    while (b < e)
-    {
-        swap(a[b], a[e]);
-        b++;
-        e--;
-    }
-}
-void MoveArrayPro(int a[], int n, int p)
-{
-    p = p % n;
-
-    ReverseArray(a, 0, p-1);
-    ReverseArray(a, p, n-1);
-    ReverseArray(a, 0, n-1);
-    for (int i = 0; i < n; ++i)
-    {
-        cout << a[i] << " ";
-    }
-}
-//暴力解
-void MoveArray(int a[], int n, int p)
-{
-    int* t = new int[n];
-    p = p % n;
-    for (int i = 0; i < n; ++i)
-    {
-        t[i] = a[i];
-    }
-    for (int i = n - p; i < n; ++i)
-    {
-        a[i] = t[i - n + p];
-    }
-    for (int i = 0; i < n - p; ++i)
-    {
-        a[i] = t[i + p];
-    }
-    for (int i = 0; i < n; ++i)
-    {
-        cout << a[i] << " ";
-    }
-}
-#include <fstream>
-#include <bitset>
-#pragma endregion
-
-
-
-struct TreeNode {
-    int data;
-    TreeNode* left, * right;
-    TreeNode(int d) : data(d), left(nullptr), right(nullptr) {}
-};
-
 // 插入辅助函数
 TreeNode* insert(TreeNode* root, int val) {
     if (!root) return new TreeNode(val);
@@ -652,7 +987,6 @@ TreeNode* insert(TreeNode* root, int val) {
         root->right = insert(root->right, val);
     return root;
 }
-
 
 struct TreeNode* searchBST(struct TreeNode* root, int k)
 {
@@ -832,411 +1166,6 @@ int KMP(char a[], int n, char b[], int m) {
 }
 #pragma endregion
 
-#pragma region 2026算法题二叉树搜索真题
-//res[0]初始化为INT_MAX
-///递归到叶节点，自底向上运行
-void Least(TreeNode* T, int K, TreeNode* res[], int& cnt, int& minAbs)
-{
-    if (!T) return;
-    if (T->data < K)
-    {
-        Least(T->right, K, res, cnt, minAbs);
-    }
-    else if (T->data == K)
-    {
-        res[0] = T;
-        minAbs = 0;
-        cnt = 1;
-        return;
-    }
-    else Least(T->left, K, res, cnt, minAbs);
-
-    int abs = (T->data - K > 0) ? T->data - K : K - T->data;
-    if (minAbs > (abs))
-    {
-        minAbs = abs;
-        res[0] = T;
-        cnt = 1;
-    }
-    else if (minAbs == (abs))
-    {
-        res[cnt++] = T;
-    }
-    else
-    {
-        return;
-    }
-}
-
-void FindClosetNodes(TreeNode* root, int k)
-{
-    TreeNode* res[2];
-
-    int cnt = 0;
-
-    TreeNode* cur = root;
-    int minDiff = INT_MAX;
-    while (cur)
-    {
-        int diff = (cur->data > k) ? cur->data - k : k - cur->data;
-        if (diff > minDiff)
-        {
-            minDiff = diff;
-            res[0] = cur;
-            cnt = 1;    
-        }
-        else if (diff == minDiff)
-        {
-            res[cnt++] = cur;
-        }
-        if (cur->data == k) break;
-        else if (cur->data > k) cur = cur->left;
-        else cur = cur->right;
-    }
-    // 4. 按题目要求输出结果
-    for (int i = 0; i < cnt; ++i) {
-        std::cout << "绝对值: " << minDiff << ", 节点关键字: " << res[i]->data << std::endl;
-    }
-}
-#pragma endregion
-
-#pragma region 二叉搜索树
-/// <summary>
-/// 线索二叉树,线索化及其遍历
-/// </summary>
-struct ThreadNode
-{
-    int ltag, rtag;
-    ThreadNode* left, * right, * parent;
-    int data;
-};
-
-namespace InThread
-{
-    /// <summary>
-    /// 中序线索化
-    /// </summary>
-    /// <param name="root"></param>
-    /// <param name="pre"></param>
-    void InThread(ThreadNode* root, ThreadNode* pre)
-    {
-        if (!root)return;
-        //先线索化左子树
-        InThread(root->left, pre);
-        //左子树为空, 将左指针线索化,指向前驱节点pre
-        if (!root->left)
-        {
-            root->left = pre;
-            root->ltag = 1;
-        }
-        //右子树为空,pre节点的后继为,  根节点   LNR 
-        if (pre != nullptr && pre->right == nullptr)
-        {
-            pre->right = root;
-            pre->rtag = 1;
-        }
-        pre = root;
-        InThread(root->right, pre);
-    }
-    ThreadNode* LastNode(ThreadNode* root)
-    {
-        while (root->right)root = root->right;
-        return root;
-    }
-    ThreadNode* FirstNode(ThreadNode* root)
-    {
-        while (root->left)root = root->left;
-        return root;
-    }
-    ///中序前驱
-    ThreadNode* PreNode(ThreadNode* root)
-    {
-        //左子树最右下节点
-        if (root->ltag == 0) return LastNode(root->left);
-        //直接返回线索节点
-        else return root->left;
-    }
-    ///中序后继
-    ThreadNode* NextNode(ThreadNode* root)
-    {
-        //右子树最左下节点
-        if (root->rtag == 0) return FirstNode(root->right);
-        //直接返回线索节点
-        else return root->right;
-    }
-    void CreateInThread(ThreadNode* root)
-    {
-        ThreadNode* pre = nullptr;
-        InThread(root, pre);
-        if (pre && pre->right == nullptr)
-        {
-            pre->rtag = 1;
-        }
-    }
-}
-
-/// <summary>
-/// 先序线索二叉树
-/// </summary>
-/// <param name="root"></param>
-/// <param name="pre"></param>
-void PreThread(ThreadNode* root, ThreadNode* pre)
-{
-    if (!root)return;
-    if (!root->left)
-    {
-        root->left = pre;
-        root->ltag = 1;
-    }
-
-    if (pre != nullptr && pre->right == nullptr)
-    {
-        pre->right = root;
-        pre->rtag = 1;
-    }
-    pre = root;
-    // 2. 只有在 left 是真实孩子时才递归左子树 (防止环形引用)
-    if (root->ltag == 0) {
-        PreThread(root->left, pre);
-    }
-    // 3. 只有在 right 是真实孩子时才递归右子树
-    if (root->rtag == 0) {
-        PreThread(root->right, pre);
-    }
-}
-
-//先序后继
-ThreadNode* NextNode(ThreadNode* root)
-{
-    if (root->ltag == 0) return root->left;
-    else return root->right;
-}
-#pragma endregion
-
-#pragma region 图的遍历算法
-
-//邻接矩阵
-struct GraphMatrix
-{
-    int n, e;
-    int adjMatrix[MaxSize][MaxSize];
-};
-// ==================== 2. 邻接表实现（静态数组模拟链表） ====================
-struct Edge {
-    int to;       // 目标顶点
-    int next;     // 同起点的下一条边在 edges 中的下标
-};
-// 2. 邻接表 (Adjacency List)
-typedef struct ArcNode {   // 边节点
-    int adjvex;            // 该弧所指向的顶点的位置
-    struct ArcNode* next;  // 指向下一条弧的指针
-    // int weight;         // 网的边权值，此处视无权图省略
-} ArcNode;
-
-typedef struct {           // 顶点表节点
-    int data;              // 顶点信息
-    ArcNode* firstarc;     // 指向第一条依附该顶点的弧的指针
-} VNode, AdjList[MaxSize]; //邻接表的的顶点 即VNode数组
-
-typedef struct {
-    AdjList vertices;      // 邻接表
-    int n, e;              // 顶点数 n, 边数 e
-} ALGraph;               //提供邻接表的边 顶点信息
-
-// 全局访问标记数组
-bool visited[MaxSize];
-
-
-// 邻接矩阵的 DFS
-void DFS_M(GraphMatrix G, int cur) {
-    cout<< "DFS访问 : " << cur << " "<<endl;             // 访问初始顶点 (伪代码，比如 printf)
-    visited[cur] = true;     // 标记为已访问
-
-    // 扫描邻接矩阵的第 v 行 , 先搜 该起始节点 v --> 出度 相连的节点 
-    
-    for (int i = 0; i < G.n; ++i)
-    {
-        if (G.adjMatrix[cur][i] == 1 && !visited[i]) DFS_M(G, i);
-    }
-    //cout << "退栈前，逆拓扑序列：DFS访问 : " << cur << " " << endl;
-}
-
-// 邻接表 DFS 核心
-void DFS_AdjT(AdjList adj, int cur)
-{
-    cout << "AdjList DFS邻接表访问 : " << cur << " " << endl;             // 访问初始顶点 (伪代码，比如 printf)
-    visited[cur] = true;     // 标记为已访问
-
-    // 扫描邻接矩阵的第 v 行 , 先搜 该起始节点 v --> 出度 相连的节点 
-    ArcNode* node = adj[cur].firstarc;
-    // 【修复】必须遍历整个链表，在内部判断
-    for (; node; node = node->next) {
-        if (!visited[node->adjvex]) 
-            DFS_AdjT(adj, node->adjvex);
-        
-    }
-    //cout << "退栈前，逆拓扑序列：DFS访问 : " << cur << " " << endl;
-}
-
-// 邻接矩阵 DFS 包装 (处理非连通)
-void DFS(GraphMatrix G, int cur = 0)
-{
-    for (int i = 0; i < G.n; ++i) visited[i] = false;
-
-    DFS_M(G, cur);
-    for (int i = 0; i < G.n; ++i)
-    {
-        if (!visited[i])
-        {
-            cout << " 调用 Call DFS " << endl;
-            if (!visited[i]) DFS_M(G, i);
-        }
-        
-        // 【重要考点】这里调用 DFS/BFS 的次数，等于该无向图的连通分量个数！
-    }
-    cout << endl;
-}
-
-// 邻接表 DFS 包装 (处理非连通)
-void DFS_ALG(ALGraph G, int start = 0) {
-    for (int i = 0; i < G.n; ++i) visited[i] = false;
-    DFS_AdjT(G.vertices, start);
-
-    for (int i = 0; i < G.n; ++i) {
-        
-        if (!visited[i])
-        {
-            cout << " 调用 Call DFS " << endl;
-            DFS_AdjT(G.vertices, i);
-        }
-            
-    }
-    cout << endl;
-}
-
-// 邻接矩阵 BFS 核心
-void BFS_M(GraphMatrix G, int cur = 0)
-{
-    int* queue = new int[G.n];
-    int front = 0, rear = 0;
-
-    cout << "邻接矩阵BFS访问 : " << cur << " " << endl;
-    //入队前必须 ！！！标记已经访问！！！
-    visited[cur] = true;
-    queue[rear++] = cur;
-    while (rear!=front)
-    {
-        //队头元素
-        int top = queue[front++];//front++出队
-        
-        for (int i = 0; i < G.n; ++i)
-        {
-            if (G.adjMatrix[top][i] == 1 && !visited[i])
-            {
-                cout << "邻接矩阵BFS访问 : " << i << " " << endl;
-                //入队前必须 ！！！标记已经访问！！！
-                visited[i] = true;
-                queue[rear++] = i;
-            }
-        }
-    }
-    delete[] queue;
-}
-
-void BFS_AdjT(ALGraph adj, int cur = 0)
-{
-    int* queue = new int[adj.n];
-    int front = 0, rear = 0;
-    cout << "BFS AdjList 邻接表访问 : " << cur << " " << endl;             // 访问初始顶点 (伪代码，比如 printf)
-    visited[cur] = true;     // 标记为已访问
-    queue[rear++] = cur;
-
-    while (rear != front)
-    {
-        //队头元素
-        int top = queue[front++];//front++出队
-
-        // 扫描邻接矩阵的第 v 行 , 先搜 该起始节点 v --> 出度 相连的节点 
-        ArcNode* node = adj.vertices[top].firstarc;
-        for (; node; node = node->next)
-        {
-            if (!visited[node->adjvex]) 
-            {
-                visited[node->adjvex] = true;
-                cout << "BFS AdjList 邻接表访问 : " << node->adjvex << " " << endl;
-                queue[rear++] = node->adjvex;
-            }
-
-            
-        }
-    }
-    //释放开辟的堆空间
-    delete[] queue;
-    //cout << "退栈前，逆拓扑序列：BFS访问 : " << cur << " " << endl;
-}
-
-void BFS(GraphMatrix G, int cur = 0)
-{
-    for (int i = 0; i < G.n; ++i)visited[i] = false;
-    cout << "BFS_M 遍历序列: ";
-    for (int i = 0; i < G.n; ++i)
-    {
-        if (!visited[i])
-        {
-            cout << " 调用 Call BFS " << endl;
-            BFS_M(G, i);
-        }
-    }
-    cout << endl;
-}
-void BFS_ALG(ALGraph G, int start = 0) {
-    for (int i = 0; i < G.n; ++i) visited[i] = false;
-    cout << "BFS_AL 遍历序列: ";
-    BFS_AdjT(G, start);
-    for (int i = 0; i < G.n; ++i) 
-    {
-        if (!visited[i])
-        {
-            cout << " 调用 Call BFS " << endl;
-            BFS_AdjT(G, i);
-        }
-    }
-    cout << endl;
-}
-
-// ==================== 构建测试图 ====================
-
-// 辅助函数：为无向图邻接矩阵添加边
-void addEdgeM(GraphMatrix& G, int u, int v) {
-    G.adjMatrix[u][v] = 1;
-    G.adjMatrix[v][u] = 1;
-}
-
-// 辅助函数：为无向图邻接表添加边 (头插法)
-void addEdgeAL(ALGraph& G, int u, int v) {
-    ArcNode* node1 = new ArcNode{ v, G.vertices[u].firstarc };
-    G.vertices[u].firstarc = node1;
-
-    ArcNode* node2 = new ArcNode{ u, G.vertices[v].firstarc };
-    G.vertices[v].firstarc = node2;
-}
-
-// 辅助函数：初始化图
-void initGraphs(GraphMatrix& GM, ALGraph& ALG, int n) {
-    GM.n = ALG.n = n;
-    GM.e = ALG.e = 0;
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
-            GM.adjMatrix[i][j] = 0;
-        }
-        ALG.vertices[i].data = i;
-        ALG.vertices[i].firstarc = NULL;
-    }
-}
-
-#pragma endregion
-
-
 int testA[MaxSize];
 void InitMyUFS(int k)
 {
@@ -1275,99 +1204,6 @@ bool MyUnion(int a, int b)
     }
 }
 
-
-void printFloatBitsManual(float f) {
-    unsigned char* bytePtr = reinterpret_cast<unsigned char*>(&f);
-    // 从最后一个字节开始，以按大端序输出（更符合阅读习惯）
-    for (int i = sizeof(float) - 1; i >= 0; --i) {
-        std::cout << std::bitset<8>(bytePtr[i]) << " ";
-    }
-    std::cout << std::endl;
-}
-
-
-struct LinkNode
-{
-    int val;
-    LinkNode* next;
-};
-
-LinkNode* reverseLinkList(LinkNode* head)
-{
-    LinkNode* pre = nullptr;
-    LinkNode* cur = head;
-    while (cur)
-    {
-        LinkNode* node = cur->next;
-        cur->next = pre;
-        pre = cur;
-        cur = node;
-    }
-    return pre;
-}
-LinkNode* ReverseList(LinkNode* head)
-{
-    if (!head || !head->next || !head->next->next)return head;
-    LinkNode* f = head->next, * s = head->next;
-    //后半个链表的个数大于等于前半个链表 
-    while (f->next && f->next->next)
-    {
-        f = f->next->next;
-        s = s->next;
-    }
-    LinkNode* rhead = s->next;
-    s->next = nullptr;
-
-    
-    LinkNode* r = reverseLinkList(rhead);
-
-    LinkNode* l = head->next;
-    //后半个链表的个数大于等于前半个链表 
-    // 4. 交替合并两个链表
-    LinkNode* cur = head; // 指向头结点，用于串联新链表
-    while (r&&l) {
-        LinkNode* tempL = l->next;
-        LinkNode* tempR = r->next;
-
-        cur->next = l;
-        cur = cur->next;
-
-        cur->next = r;
-        cur = cur->next;
-
-        l = tempL;
-        r = tempR;
-    }
-    // 4. 如果有剩余节点（链表长度为奇数时，前半部分多1个），直接接在后面
-    if (l) {
-        cur->next = l;
-    }
-    return head->next;
-}
-// 创建带头结点的链表
-LinkNode* createList(int arr[], int n) {
-    LinkNode* head = new LinkNode(); // 创建头结点（不存数据）
-    head->next = nullptr;
-    LinkNode* tail = head;
-    for (int i = 0; i < n; ++i) {
-        LinkNode* newNode = new LinkNode();
-        newNode->val = arr[i];
-        newNode->next = nullptr;
-        tail->next = newNode;
-        tail = newNode;
-    }
-    return head;
-}
-// 打印链表（从第一个数据节点开始打印）
-void printList(LinkNode* head) {
-    LinkNode* cur = head->next;
-    while (cur) {
-        printf("%d", cur->val);
-        if (cur->next) printf(" -> ");
-        cur = cur->next;
-    }
-    printf("\n");
-}
 int Mid(int a[], int b[], int L)
 {
     int p1 = 0, p2 = 0, c=0;
@@ -1387,30 +1223,41 @@ int Mid(int a[], int b[], int L)
         }
     }
 }
-int main() {
+
+
+void AbsOnly(LinkNode* head, int n)
+{
+    if (head == NULL || head->link == NULL) return; // 链表为空或只有一个头结点  // 提前判断链表中的结点数量，如果只有一个结点则直接返回即可
+    int* tmp = new int[n + 1](); // 初始化为0，方便标记
+    LinkNode* cur = head; // 作为遍历指针
+    while (cur && cur->link)
+    {
+        LinkNode* node = cur; // 保存前一个结点
+        cur = cur->link;  // 指针向后遍历
+        if (tmp[abs(cur->data)] == 0)  tmp[abs(cur->data)] = 1; // 如果未出现过，将其在数组中对应绝对值下标位置处的值设为1，标记为已出现
+        else
+        {
+            LinkNode* nodenxt = cur->link; // 执行结点删除操作
+            cur = node;
+            cur->link = nodenxt;
+        }
+    }
+    ////////!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!注意释放内存！！！！！！！！！！！
+    delete[] tmp;////////!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+}
+
+
+void printFloatBitsManual(float f) {
+    unsigned char* bytePtr = reinterpret_cast<unsigned char*>(&f);
+    // 从最后一个字节开始，以按大端序输出（更符合阅读习惯）
+    for (int i = sizeof(float) - 1; i >= 0; --i) {
+        std::cout << std::bitset<8>(bytePtr[i]) << " ";
+    }
+    std::cout << std::endl;
+}
+
+int fada() {
     
-    // 测试用例1：12个节点（偶数）
-    int arr1[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
-    int n = sizeof(arr1) / sizeof(arr1[0]);
-
-    // 创建带头结点的链表
-    LinkNode* head1 = createList(arr1, n);
-    cout << "偶数节点（12个）修改前：";
-    printList(head1);
-    ReverseList(head1);
-    cout << "偶数节点（12个）修改后：";
-    printList(head1);
-    cout << "----------------------------------" << endl;
-
-    // 测试用例2：11个节点（奇数）
-    int arr2[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
-    LinkNode* head2 = createList(arr2, 11);
-    cout << "奇数节点（11个）修改前：";
-    printList(head2);
-    LinkNode* result2 = ReverseList(head2);
-    cout << "奇数节点（11个）修改后：";
-    printList(result2);
-
 #pragma region  并查集
     //Init(); // 初始状态已在内部打印
     //// 1. 制造底层树形结构 (基础合并)
@@ -1433,76 +1280,6 @@ int main() {
     //// 打印最终路径压缩后的深树结构
     //PrintForest("路径压缩完成后的最终树形状态 (Find(7) 之后)");
 #pragma endregion
-
-    //int a[4] = { 1, 4, -9, 6 };
-    //// ---------------- 案例 1：混合正负数（常规情况） ----------------
-    //int case1[] = { 1, 4, -9, 6, -3, 2, 5, -1, 8, -2, 3 };
-
-    //int n1 = sizeof(case1) / sizeof(case1[0]);
-
-    //int* res = new int[11];
-    //cout << "--- 测试案例 1 ---" << endl;
-    //printArray(case1, n1);
-    //CalMulSumPro(case1, res, n1);
-    //cout << endl;
-
-    //// ---------------- 案例 2：全是正数（包含 0） ----------------
-    //int case2[] = { 2, 5, 0, 3, 8, 1, 9, 4, 7, 6, 1 };
-    //int n2 = sizeof(case2) / sizeof(case2[0]);
-    //int* res1 = new int[11];
-    //cout << "--- 测试案例 2 ---" << endl;
-    //printArray(case2, n2);
-    //CalMulSumPro(case2, res1, n2);
-    //cout << endl;
-
-    //// ---------------- 案例 3：全是负数（没有正数，包含 0） ----------------
-    //int case3[] = { -1, -5, -2, -9, -3, 0, -8, -4, -6, -7, -3 };
-    //int n3 = sizeof(case3) / sizeof(case3[0]);
-    //int* res2 = new int[11];
-    //cout << "--- 测试案例 3 ---" << endl;
-    //printArray(case3, n3);
-    //CalMulSumPro(case3, res2, n3);
-    //cout << endl;
-
-    //// ---------------- 案例 4：递减序列（考验倒序寻找极值） ----------------
-    //int case4[] = { 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, -5 };
-    //int n4 = sizeof(case4) / sizeof(case4[0]);
-    //int* res3 = new int[11];
-    //cout << "--- 测试案例 4 ---" << endl;
-    //printArray(case4, n4);
-    //CalMulSumPro(case4, res3, n4);
-    //cout << endl;
-
-    //int case1[] = { 0, 1,2,3,4,5,6,7,8 };
-    //int case2[] = { 0, 1,2,3,4,5,6,7,8 };
-    //int case3[] = { 0, 1,2,3,4,5,6,7,8 };
-    //int case4[] = { 0, 1,2,3,4,5,6,7,8 };
-    //int case5[] = { 0, 1,2,3,4,5,6,7,8 };
-    //MoveArrayPro(case1, 9, 1);
-    //cout << endl;
-    //MoveArrayPro(case2, 9, 2);
-    //cout << endl;
-    //MoveArrayPro(case3, 9, 3);
-    //cout << endl;
-    //MoveArray(case4, 9, 4);
-    //cout << endl;
-    //MoveArray(case5, 9, 5);
-
-
-    /*int case1[] = { 0, 1,2,3,4,5,6,7,8 };
-    int case2[] = { 0, 1,2,3,4,5,6,7,8 };
-    int case3[] = { 0, 1,2,3,4,5,6,7,8 };
-    int case4[] = { 0, 1,2,3,4,5,6,7,8 };
-    int case5[] = { 0, 1,2,3,4,5,6,7,8 };
-    MoveArrayPro(case1, 9, 10);
-    cout << endl;
-    MoveArrayPro(case2, 9, 11);
-    cout << endl;
-    MoveArrayPro(case3, 9, 12);
-    cout << endl;
-    MoveArrayPro(case4, 9, 13);
-    cout << endl;
-    MoveArrayPro(case5, 9, 14);*/
 #pragma region 读文件
     //// 路径使用双反斜杠或正斜杠均可
         //// 也可使用 C++11 原始字符串 R"(...)" 避免转义
@@ -1531,9 +1308,6 @@ int main() {
         //    std::cout << line << endl;
         //}
 #pragma endregion
-
-    
-
 //char a[] = { "ababcababcabc" };
 //char b[] = { "cab" };
 //cout << match(a, 14, b, 3)<<endl;
@@ -1542,54 +1316,9 @@ int main() {
 //char pattern[] = "ababcababa";
 //int pos = KMP(text, 15, pattern, 10);
 //cout << "\n最终结果: 匹配位置 = " << pos << endl;
-
-
 //int amm[11] = { -5, 18, 24, 123, 32, 21 , 5, 13, 2,  21, 1 };
 //MergeSort(amm, 11, 0, 10);
 //for (int n : amm) cout << n << " ";
-
-
-#pragma region 2026算法题二叉树搜索真题
-//// 案例1
-//TreeNode* root1 = nullptr;
-//int vals1[] = { 5,3,7,2,4,6,8,1,0,9 };
-//for (int v : vals1) root1 = insert(root1, v);
-//TreeNode* res1[10];
-//int cnt1 = 0, minAbs1 = INT_MAX;
-//Least(root1, 5, res1, cnt1, minAbs1);
-//cout << "Case1: minAbs=" << minAbs1 << " cnt=" << cnt1 << " nodes: ";
-//for (int i = 0; i < cnt1; i++) cout << res1[i]->data << " ";
-//cout << endl;
-//
-//// 案例2
-//TreeNode* root2 = nullptr;
-//int vals2[] = { 10,5,15,3,7,13,18,1,6,12 };
-//for (int v : vals2) root2 = insert(root2, v);
-//TreeNode* res2[10];
-//int cnt2 = 0, minAbs2 = INT_MAX;
-//Least(root2, 8, res2, cnt2, minAbs2);
-//cout << "Case2: minAbs=" << minAbs2 << " cnt=" << cnt2 << " nodes: ";
-//for (int i = 0; i < cnt2; i++) cout << res2[i]->data << " ";
-//cout << endl;
-//
-//// 案例3
-//TreeNode* root3 = nullptr;
-//int vals3[] = { 10,5,15,3,7,12,18,1,4,9,11 };
-//for (int v : vals3) root3 = insert(root3, v);
-//TreeNode* res3[10];
-//int cnt3 = 0, minAbs3 = INT_MAX;
-//Least(root3, 8, res3, cnt3, minAbs3);
-//cout << "Case3: minAbs=" << minAbs3 << " cnt=" << cnt3 << " nodes: ";
-//for (int i = 0; i < cnt3; i++) cout << res3[i]->data << " ";
-//cout << endl;
-#pragma endregion
-
-//SingleStack2::SingleStack s;
-//SingleStack2::InitStack(s);
-//SingleStack2::Push(s, 1);
-//SingleStack2::Push(s, 2);
-
-
 // ==========================================
     // 场景 1：连通无向图 (8个节点)
     // ==========================================
@@ -1633,26 +1362,26 @@ int main() {
 //BFS_ALG(ALG2);
 #pragma endregion
 
-//long long mod = pow(2, 32);
-//cout << (-4294967298) % mod;
-//float a = FLT_MAX;
-//float N = FLT_MIN;
-//printFloatBitsManual(a);
-//printFloatBitsManual(N);
-//float s = 0.0f;
-//float res = 1.0f / s;
-//cout << res << endl;
-
-//int a[5] = { 2,4,6,8,20 };
-//int b[5] = { 11,13,15,17,19 };
-//
-//cout << Mid(a, b, 5) << endl;
-
-//int case2[] = { 2, 5, 0, 3, 8, 1, 9, 4, 7, 6, 1 };
-//InsertSort2(case2, 11);
+//LinkNode* dummy;
+//TestOne("随机无序", { 49, 38, 65, 97, 76, 13, 27, 49 });
+//TestOne("完全升序", { 1, 2, 3, 4, 5, 6, 7, 8, 9 });
+//TestOne("完全逆序", { 9, 8, 7, 6, 5, 4, 3, 2, 1 });
+//TestOne("全部相同", { 5, 5, 5, 5, 5, 5, 5, 5 });
+//TestOne("大量重复", { 3, 1, 2, 3, 2, 1, 3, 2, 1, 3 });
+//TestOne("正负混合", { -3, 0, 5, -8, 2, -1, 7, -4, 6, -2 });
+//TestOne("int极值", { INT_MAX, INT_MIN, 0, 1, -1, 100, -100, 42 });
+//TestOne("奇数长度", { 10, 9, 8, 7, 6, 5, 4, 3, 2 });
+//TestOne("部分有序", { 1, 3, 5, 7, 9, 2, 4, 6, 8, 10 });
+//TestOne("两值交替", { 2, 1, 2, 1, 2, 1, 2, 1, 2 });
+//TestOne("已排序含重复", { 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 });
+//TestOne("全负数", { -5, -1, -9, -3, -7, -2, -8, -4, -6 });
 
 
-LinkNode* dummy;
+int a[10] = {3, 1, 2, 8, 2, 9, 3, 2, 1, 8};
+int* res = new int[10]();
+CountSort(a, res, 10, 10);
 
+for (int i = 0; i < 10; ++i) cout << res[i] << " ";
 
+return 0;
 }

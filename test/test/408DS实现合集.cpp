@@ -638,337 +638,6 @@ namespace My408
     }
 #pragma endregion
 
-#pragma region 2024真题寻找唯一拓扑排序序列
-#define MAXV 10
-    typedef struct
-    {
-        int numVertices, numEdges;
-        char VerticesList[MAXV];
-        int Edge[MAXV][MAXV];
-    }MGraph;
-
-    // 辅助函数：初始化图为空图
-    void InitGraph(MGraph& G, int numV, const char* vertices) {
-        G.numVertices = numV;
-        G.numEdges = 0;
-        for (int i = 0; i < numV; ++i) {
-            G.VerticesList[i] = vertices[i];
-        }
-        memset(G.Edge, 0, sizeof(G.Edge));
-    }
-
-    // 辅助函数：添加有向边 from -> to
-    void AddEdge(MGraph& G, int from, int to) {
-        if (G.Edge[from][to] == 0) {
-            G.Edge[from][to] = 1;
-            G.numEdges++;
-        }
-    }
-
-    int uniquely(MGraph G)
-    {
-        //！！！拓扑排序的数据结构！！！
-        //入度用vector存储
-        vector<int> inDegree(G.numVertices);
-        //图使用二维vector存储，即类似邻接表存储其出度所对应的顶点，
-        // 便于后续在入度数组中直接定位,将入度-1
-        //
-        vector<vector<int>> graph(G.numVertices);
-        for (int i = 0; i < G.numVertices; ++i)
-        {
-            for (int j = 0; j < G.numVertices; ++j)
-            {
-                if (G.Edge[j][i] == 1)
-                {
-                    //构造邻接表
-                    graph[j].push_back(i);
-                    ++inDegree[i];
-                }
-
-            }
-        }
-        int cnt = 0;
-        queue<int> q;
-        //先遍历入度为0的节点
-        for (int i = 0; i < G.numVertices; ++i)
-        {
-            if (inDegree[i] == 0)
-            {
-                cnt++;
-                if (cnt > 1)return 0;
-                q.push(i);
-            }
-
-        }
-
-        while (!q.empty())
-        {
-            int top = q.front();
-            q.pop();
-            int cnt = 0;
-            //将所有该点连接的顶点入度-1
-            for (auto next : graph[top])
-            {
-                inDegree[next]--;
-                if (inDegree[next] == 0)
-                {
-                    //记得压入入度为0的结点
-                    q.push(next);
-                    cnt++;
-                }
-                if (cnt > 1)return 0;
-
-            }
-        }
-        //判断有环的情况
-        for (int i = 0; i < G.numVertices; ++i)
-        {
-            if (inDegree[i] != 0)return 0;
-        }
-        return 1;
-
-    }
-    using namespace std;
-    //优化版本，直接在邻接矩阵中操作
-    int uniquely2(MGraph G)
-    {
-        vector<int> inDegree(G.numVertices);
-        for (int i = 0; i < G.numVertices; ++i)
-        {
-            for (int j = 0; j < G.numVertices; ++j)
-            {
-                if (G.Edge[j][i] == 1)
-                {
-                    ++inDegree[i];
-                }
-
-            }
-        }
-        int cnt = 0;
-        queue<int> q;
-        //先遍历入度为0的节点
-        for (int i = 0; i < G.numVertices; ++i)
-        {
-            if (inDegree[i] == 0)
-            {
-                cnt++;
-                if (cnt > 1)return 0;
-                q.push(i);
-            }
-
-        }
-
-        while (!q.empty())
-        {
-            int top = q.front();
-            q.pop();
-            int cnt = 0;
-            //将所有该点连接的顶点入度-1
-            for (int next = 0; next < G.numVertices; ++next)
-            {
-                if (G.Edge[top][next] == 1)
-                {
-                    inDegree[next]--;
-                    if (inDegree[next] == 0)
-                    {
-                        //记得压入入度为0的结点
-                        q.push(next);
-                        cnt++;
-                    }
-                    if (cnt > 1)return 0;
-                }
-
-
-            }
-        }
-        //判断有环的情况
-        for (int i = 0; i < G.numVertices; ++i)
-        {
-            if (inDegree[i] != 0)return 0;
-        }
-        return 1;
-
-    }
-#pragma endregion
-
-#pragma region 2019真题链表的换序排列
-
-
-    typedef struct node {
-        int data;
-        struct node* next;
-    } NODE;
-
-    void reorderList(NODE* head)
-    {
-
-
-        NODE* f = head->next;
-        NODE* s = head->next;
-
-        while (f->next && f->next->next)
-        {
-            f = f->next->next;
-            s = s->next;
-        }
-        NODE* p = s->next;
-        s->next = nullptr;//Divid into half pieces
-
-        NODE* newHead = nullptr;
-
-        while (p)
-        {
-            NODE* node = p->next;
-            p->next = newHead;
-            newHead = p;
-            p = node;
-        }
-
-        NODE* l = head->next;
-        NODE* r = newHead;
-
-        while (l && r)
-        {
-            NODE* node1 = l->next;
-            NODE* node2 = r->next;
-
-            r->next = node1;
-            l->next = r;
-
-            r = node2;
-            l = node1;
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    //    if (head == nullptr || head->next == nullptr || head->next->next == nullptr) return;
-
-
-    //    // 第一步：快慢指针找中点
-    //// 【修正】必须从首元结点开始，而不是头结点
-    //    NODE* slow = head->next;
-    //    NODE* fast = head->next;
-    //    while (fast->next && fast->next->next)
-    //    {
-    //        slow = slow->next;       // 慢指针走一步
-    //        fast = fast->next->next; // 快指针走两步
-    //    }
-
-    //    // 第二步：断开链表，并就地逆置后半段
-    //    NODE* mid = slow->next;      // mid 是后半段的第一个有效结点
-    //    slow->next = nullptr;        // 【关键踩分点：断表！】彻底切断前半段和后半段
-
-    //    NODE* rhead = nullptr;
-    //    while (mid)
-    //    {
-    //        NODE* node = mid->next;
-    //        mid->next = rhead;
-    //        rhead = mid;
-    //        mid = node;
-    //    }
-
-    //    NODE* l = head->next;
-    //    NODE* r = rhead;
-
-    //    while (l && r)
-    //    {
-    //        NODE* t1 = l->next;
-
-    //        l->next = r;
-    //        NODE* t2 = r->next;
-    //        r->next = t1;
-    //        l = t1;
-    //        r = t2;
-
-    //    }
-
-    }
-
-    // ---------------- 以下为辅助测试设施 ----------------
-
-    // 工具函数：尾插法将 vector 转换为带头结点的单链表
-    NODE* createList(const vector<int>& arr) {
-        NODE* head = new NODE;   // 头结点
-        head->data = -1;         // 头结点数据域无意义
-        head->next = NULL;
-        NODE* tail = head;
-
-        for (int val : arr) {
-            NODE* newNode = new NODE;
-            newNode->data = val;
-            newNode->next = NULL;
-            tail->next = newNode;
-            tail = newNode;
-        }
-        return head;
-    }
-
-    // 工具函数：打印带头结点的单链表
-    void printList(NODE* head) {
-        if (head == NULL || head->next == NULL) {
-            cout << "Empty List" << endl;
-            return;
-        }
-        NODE* p = head->next;
-        while (p != NULL) {
-            cout << p->data;
-            if (p->next != NULL) cout << " -> ";
-            p = p->next;
-        }
-        cout << endl;
-    }
-
-    // 工具函数：释放链表内存（工程好习惯）
-    void destroyList(NODE* head) {
-        NODE* p = head;
-        while (p != NULL) {
-            NODE* tmp = p->next;
-            delete p;
-            p = tmp;
-        }
-    }
-
-    // ---------------- 测试用例执行 ----------------
-
-    void runTest(const string& testName, const vector<int>& inputData) {
-        cout << "========== " << testName << " ==========" << endl;
-        NODE* list = createList(inputData);
-
-        cout << "重排前: ";
-        printList(list);
-
-        reorderList(list);
-
-        cout << "重排后: ";
-        printList(list);
-        cout << endl;
-
-        destroyList(list); // 避免内存泄漏
-    }
-
-#pragma endregion
-
 }
 #pragma region 网络拓扑图，邻接表的定义（用于OSPF协议泛洪Dijkstra）
 #define MAX_ROUTER_NUM 100 // 定义最大路由器节点数
@@ -980,6 +649,7 @@ typedef struct ArcNode {
     int destIP;    // 目标IP：相邻路由器IP地址 或 直连网络前缀
     int metric;    // 权重：到达目的地的费用 (Metric)
     int type;               // 节点类型：0代表路由器(Link)，1代表直连网络(Net) - [注：此项为工程完善项，考场写出前两项即可满分]
+    int mask; //子网掩码
     ArcNode* next;   // 指针：指向下一条链路信息
 }ArcNode;
 
@@ -1000,9 +670,6 @@ typedef struct {
     int arcNum;             // 当前网络中的链路(边)数量
 } ALGraph;
 #pragma endregion
-
-
-
 
 void InsertSort(int a[], int n)
 {
@@ -1118,99 +785,6 @@ void HeapSort(int a[], int n)
 
 }
 
-#pragma region 多项式
-//一、
-typedef struct Node
-{
-    int co;
-    int ex;
-    int cnt;
-    Node* next;
-}* Polynomial;
-
-Polynomial createPolynomial(const int coefs[], const int exps[], int n) {
-    Polynomial head = new Node(); // 建立头结点
-    head->next = nullptr;
-    head->cnt = 0;
-
-    Node* tail = head; // 尾指针，用于尾插法保持输入顺序
-    for (int i = 0; i < n; ++i) {
-        if (coefs[i] == 0) continue; // 忽略系数为0的无效项
-
-        Node* newNode = new Node();
-        newNode->co = coefs[i];
-        newNode->ex = exps[i];
-        newNode->next = nullptr;
-
-        tail->next = newNode; // 接入链表尾部
-        tail = newNode;       // 尾指针后移
-        head->cnt++;          // 计数器递增
-    }
-    return head;
-}
-
-Polynomial Add_Optimized(Polynomial& p1, Polynomial& p2) {
-    if (!p1 || !p2) return p1 ? p1 : p2;
-
-    Node* pa = p1->next;      // pa 遍历 p1 有效项
-    Node* pb = p2->next;      // pb 遍历 p2 有效项
-    Node* tail = p1;          // tail 作为结果链表的尾指针，直接复用 p1 的头结点
-    p1->cnt = 0;              // 重置有效项计数
-
-    while (pa != nullptr && pb != nullptr) {
-        if (pa->ex > pb->ex) {
-            tail->next = pa;  // 牵走 pa 节点
-            tail = pa;
-            pa = pa->next;
-            p1->cnt++;
-        }
-        else if (pa->ex < pb->ex) {
-            tail->next = pb;  // 牵走 pb 节点
-            tail = pb;
-            pb = pb->next;
-            p1->cnt++;
-        }
-        else { // 指数相等
-            int sum = pa->co + pb->co;
-            if (sum != 0) {
-                pa->co = sum;     // 就地修改 pa 的系数作为保留节点
-                tail->next = pa;
-                tail = pa;
-                pa = pa->next;
-                p1->cnt++;
-
-                Node* del_b = pb; // 冗余的 pb 节点必须被释放
-                pb = pb->next;
-                delete del_b;
-            }
-            else {
-                // 系数抵消为 0，两个节点均失效，必须全部释放
-                Node* del_a = pa;
-                Node* del_b = pb;
-                pa = pa->next;
-                pb = pb->next;
-                delete del_a;
-                delete del_b;
-            }
-        }
-    }
-
-    // 极简拼接：将未遍历完的一条链表直接挂载到 tail 后面
-    tail->next = (pa != nullptr) ? pa : pb;
-
-    // 统计剩余挂载片段的节点数量以更新 cnt（408 若无明确要求可省略此步，但工程上必须严谨）
-    Node* curr = tail->next;
-    while (curr != nullptr) {
-        p1->cnt++;
-        curr = curr->next;
-    }
-
-    delete p2;    // p2 的节点已全部融合或被销毁，释放其孤立的头结点
-    p2 = nullptr; // 防止野指针
-
-    return p1;
-}
-#pragma endregion
 
 #pragma region 并查集
 class DSU {
@@ -1881,139 +1455,10 @@ int CalSum1(BinTree n, int dep)
 #pragma endregion
 #pragma endregion
 
-#pragma region 最小三元组2020年真题
-
-int res(int a, int b)
-{
-    if (a > b) return a - b;
-    else return b - a;
-}
-void FindMin(int a[], int b[], int c[], int l, int m, int n)
-{
-    int i = 0, j = 0, k = 0;
-
-    int minDis = INT_MAX;
-    int a1, b1, c1;
-
-    while (i < l && j < m && k < n)
-    {
-        int op1 = a[i], op2 = b[j], op3 = c[k];
-        int Dis = res(op1, op2) + res(op1, op3) + res(op2, op3);
-        if (minDis > Dis)
-        {
-            minDis = Dis;
-            a1 = i, b1 = j, c1 = k;
-        }
-
-        if (op1 <= op2 && op1 <= op3)
-        {
-            i++;
-        }
-        else if (op2 <= op1 && op2 <= op3)
-        {
-            j++;
-        }
-        else
-        {
-            ++k;
-        }
-    }
-    // 输出结果
-    cout << "最小距离为: " << minDis << endl;
-    cout << "对应的三元组为: (" << a[a1] << ", " << b[b1] << ", " << c[c1] << ")" << endl;
-}
 
 
-void FindPos(int a[], int n)
-{
-    int res = 1;
-    My408::MergeSort(a, n, 0, n-1);
-    for (int i = 0; i < n; ++i)
-    {
-        if (a[i] == res) res++;
-    }
-    cout << res;
-}
-#pragma endregion
 
 
-#pragma region 二叉树转中缀表达式2017
-typedef struct node
-{
-    char data[10];
-    struct node* left, * right;
-}BTree;
-
-void InOrderToInfix(BTree* b, int depth, char res[], int& pos)
-{
-    if (!b) return;
-
-    //当前为叶子结点
-    if (!b->left && !b->right)
-    {
-        int i = 0;
-        while (b->data[i] != '\0')
-        {
-            res[pos++] = b->data[i++];
-        }
-        return;
-    }
-
-    //当前为操作符内部结点 
-    //非根节点时，需要加上括号
-    if (depth > 0) res[pos++] = '(';
-
-    bool isNegtive = (b->right && !b->left);
-    if (isNegtive)
-    {
-        //插入运算符
-        int i = 0;
-        while (b->data[i] != '\0')
-        {
-            res[pos++] = b->data[i++];
-        }
-        InOrderToInfix(b->right, depth + 1, res, pos);
-    }
-    else
-    {
-        //左中右遍历
-        InOrderToInfix(b->left, depth + 1, res, pos);
-
-        //插入运算符
-        int i = 0;
-        while (b->data[i] != '\0')
-        {
-            res[pos++] = b->data[i++];
-        }
-
-        InOrderToInfix(b->right, depth + 1, res, pos);
-    }
-
-    if (depth > 0) res[pos++] = ')';
-}
-void PrintInExpression(BTree* B1) {
-    // 避免使用 STL 动态扩容，直接分配一块足够大的内存（例如 10000 字符）
-    // 真题树一般较小，此大小足够容纳所有括号和操作数
-    char* res = new char[10000];
-    int pos = 0; // 追踪写入到 res 数组的下标
-
-    InOrderToInfix(B1, 0, res, pos);
-
-    res[pos] = '\0'; // 务必添加 C 风格字符串的结束符
-
-    printf("%s\n", res); // 不使用 cout，直接用 C 标准输出
-
-    delete[] res; // 释放申请的内存，防止内存泄漏
-}
-// 辅助构建节点的函数
-BTree* CreateBNode(const char* data, BTree* left = nullptr, BTree* right = nullptr) {
-    BTree* node = new BTree;
-    strcpy_s(node->data, data);
-    node->left = left;
-    node->right = right;
-    return node;
-}
-#pragma endregion
 
 #pragma region 图
 struct MGraph
@@ -2024,117 +1469,59 @@ struct MGraph
     int verNum, arcNum;
 };
 
-struct ArcNode
-{
-    int weigh;
-    int verIndex;
-
-    ArcNode* next;
-};
-struct VNode
-{
-    char data;
-    ArcNode* first;
-};
-struct AdjList
-{
-    VNode ver[MaxSize];
-    int verNum, arcNum;
-};
+//struct ArcNode
+//{
+//    int weigh;
+//    int verIndex;
+//
+//    ArcNode* next;
+//};
+//struct VNode
+//{
+//    char data;
+//    ArcNode* first;
+//};
+//struct AdjList
+//{
+//    VNode ver[MaxSize];
+//    int verNum, arcNum;
+//};
 
 #pragma endregion
 
-int main() {
+int main()  {
+#pragma region 迪杰斯特拉算法 网络拓扑
     //// 使用哈希表构建无向图的邻接表表示
-    //unordered_map<string, vector<pair<string, int>>> graph;
-
-    //// R1 的链路
-    //graph["R1"] = { {"R2", 3}, {"R3", 1}, {"R4", 3}, {"Net1", 1}, {"Net0", 2} };
-    //// R2 的链路
-    //graph["R2"] = { {"R1", 3}, {"Net2", 1} };
-    //// R3 的链路
-    //graph["R3"] = { {"R1", 1}, {"R4", 1}, {"R5", 3}, {"Net3", 2} };
-    //// R4 的链路
-    //graph["R4"] = { {"R1", 3}, {"R3", 1}, {"R6", 4}, {"Net4", 1} };
-    //// R5 的链路
-    //graph["R5"] = { {"R3", 3}, {"R6", 2}, {"Net5", 1} };
-    //// R6 的链路
-    //graph["R6"] = { {"R4", 4}, {"R5", 2}, {"Net6", 3} };
-
-    //// 为了让目标网络(Net)也能正常参与路径回溯，将它们作为叶子节点双向连接
-    //graph["Net0"] = { {"R1", 2} };
-    //graph["Net1"] = { {"R1", 1} };
-    //graph["Net2"] = { {"R2", 1} };
-    //graph["Net3"] = { {"R3", 2} };
-    //graph["Net4"] = { {"R4", 1} };
-    //graph["Net5"] = { {"R5", 1} };
-    //graph["Net6"] = { {"R6", 3} };
-
-    //// 运行算法，以 R1 为起点
-    //dijkstra(graph, "R1");
-
-    /*cout << myAtoi("   +1");*/
-
-#pragma region 唯一拓扑测试案例
-
-
-    //MGraph G1;
-    //InitGraph(G1, 4, "ABCD"); // 4个顶点：A(0), B(1), C(2), D(3)
-
-    //// 构造菱形：A -> B, A -> C, B -> D, C -> D
-    //AddEdge(G1, 0, 1); // A -> B
-    //AddEdge(G1, 0, 2); // A -> C
-    //AddEdge(G1, 1, 3); // B -> D
-    //AddEdge(G1, 2, 3); // C -> D
-
-    //MGraph G2;
-    //InitGraph(G2, 4, "ABCD"); // 4个顶点：A(0), B(1), C(2), D(3)
-
-    //// 构造单链：A -> B -> C -> D
-    //AddEdge(G2, 0, 1); // A -> B
-    //AddEdge(G2, 1, 2); // B -> C
-    //AddEdge(G2, 2, 3); // C -> D
-
-    ///* 邻接矩阵形态：
-    //   0 1 0 0
-    //   0 0 1 0
-    //   0 0 0 1
-    //   0 0 0 0
-    //*/
-    //MGraph G3;
-    //InitGraph(G3, 4, "ABCD"); // 4个顶点：A(0), B(1), C(2), D(3)
-
-    //// 构造单链：A -> B -> C -> D
-    //AddEdge(G3, 0, 1); // A -> B
-    //AddEdge(G3, 1, 2); // B -> C
-    //AddEdge(G3, 2, 0); // C -> D
-    //AddEdge(G3, 3, 0); // C -> D
-
-    //cout << "我是有向无环图，且有多个菱形" << uniquely(G1) << endl;
-    //cout << "我是有向无环图，且单链序列" << uniquely(G2) << endl;
-    //cout << "我是有环图" << uniquely(G3) << endl;
+        //unordered_map<string, vector<pair<string, int>>> graph;
+        //// R1 的链路
+        //graph["R1"] = { {"R2", 3}, {"R3", 1}, {"R4", 3}, {"Net1", 1}, {"Net0", 2} };
+        //// R2 的链路
+        //graph["R2"] = { {"R1", 3}, {"Net2", 1} };
+        //// R3 的链路
+        //graph["R3"] = { {"R1", 1}, {"R4", 1}, {"R5", 3}, {"Net3", 2} };
+        //// R4 的链路
+        //graph["R4"] = { {"R1", 3}, {"R3", 1}, {"R6", 4}, {"Net4", 1} };
+        //// R5 的链路
+        //graph["R5"] = { {"R3", 3}, {"R6", 2}, {"Net5", 1} };
+        //// R6 的链路
+        //graph["R6"] = { {"R4", 4}, {"R5", 2}, {"Net6", 3} };
+        //// 为了让目标网络(Net)也能正常参与路径回溯，将它们作为叶子节点双向连接
+        //graph["Net0"] = { {"R1", 2} };
+        //graph["Net1"] = { {"R1", 1} };
+        //graph["Net2"] = { {"R2", 1} };
+        //graph["Net3"] = { {"R3", 2} };
+        //graph["Net4"] = { {"R4", 1} };
+        //graph["Net5"] = { {"R5", 1} };
+        //graph["Net6"] = { {"R6", 3} };
+        //// 运行算法，以 R1 为起点
+        //dijkstra(graph, "R1");
+        /*cout << myAtoi("   +1");*/
 #pragma endregion
-#pragma region 链表换序案例
-    // 测试用例 1：常规偶数个节点
-    // 预期输出: 1 -> 6 -> 2 -> 5 -> 3 -> 4
-    My408::runTest("Test 1: 偶数个节点 (6个)", { 1, 2, 3, 4, 5, 6 });
 
-    //// 测试用例 2：常规奇数个节点
-    //// 预期输出: 1 -> 5 -> 2 -> 4 -> 3
-    //runTest("Test 2: 奇数个节点 (5个)", { 1, 2, 3, 4, 5 });
+    
 
-    //// 测试用例 3：极限边界条件（短链表防御）
-    //// 预期输出: 1 -> 2 (不应发生崩溃或改变)
-    //runTest("Test 3: 边界测试 (仅2个数据节点)", { 1, 2 });
 
-    //// 测试用例 4：极限边界条件（只有一个数据节点）
-    //// 预期输出: 1
-    //runTest("Test 4: 边界测试 (仅1个数据节点)", { 1 });
 
-    //// 测试用例 5：极限边界条件（空链表，只有头结点）
-    //// 预期输出: Empty List
-    //runTest("Test 5: 边界测试 (空链表)", {});
-#pragma endregion
     //vector<int> arr = { 3, 1, 4, 1, 5, 9, 2,6, 12, 23, 14, 11, 23, 33 };
     ////vector<int> arr1 = { 3, 1, 4, 1, 5, 9, 2,6, 12, 23, 14, 11, 23, 34, 23, 22 ,22 ,231, 222 };
     //int arr1[19] = {3, 1, 4, 1, 5, 9, 2,6, 12, 23, 14, 11, 23, 34, 23, 22 ,22 ,231, 222};
@@ -2231,73 +1618,68 @@ int main() {
     cout << endl;
     cout << res << " == res " << endl;
     delete t;*/
-    const int MAX = 20;          // 数组容量，索引0闲置，有效索引 1 ~ MAX-1
-    BinNode tree[MAX];
-    InitBinTree(tree, MAX);
-    // 构建如下二叉树（索引从1开始）
-    //         1
-    //        / \
-    //       2   3
-    //      / \   \
-    //     4   5   6
-    tree[1].data = 1;  tree[1].isEmpty = false;
-    tree[2].data = 2;  tree[2].isEmpty = false;
-    tree[3].data = 3;  tree[3].isEmpty = false;
-    tree[4].data = 4;  tree[4].isEmpty = false;
-    tree[5].data = 5;  tree[5].isEmpty = false;
-    tree[6].data = 6;  tree[6].isEmpty = false;
-     //注意：节点3的左孩子(6)为空，右孩子(7)为空，它们会保持 isEmpty=true
-    int result[MAX];    // 存放遍历结果
-    int count = 0;
-    // 先序遍历
-    count = 0;
-    PreOrder(tree, 1, MAX, result, count);
-    cout << "PreOrder:  ";
-    for (int i = 0; i < count; ++i)
-        cout << result[i] << " ";
-    cout << endl;
-    // 中序遍历
-    count = 0;
-    InOrder(tree, 1, MAX, result, count);
-    cout << "InOrder:   ";
-    for (int i = 0; i < count; ++i)
-        cout << result[i] << " ";
-    cout << endl;
-    // 后序遍历
-    count = 0;
-    PostOrder(tree, 1, MAX, result, count);
-    cout << "PostOrder: ";
-    for (int i = 0; i < count; ++i)
-        cout << result[i] << " ";
-    cout << endl;
-
-    // 手动创建 11 个节点
-    BinNode* n1 = new BinNode{ 1, false, nullptr, nullptr };
-    BinNode* n2 = new BinNode{ 2, false, nullptr, nullptr };
-    BinNode* n3 = new BinNode{ 3, false, nullptr, nullptr };
-    BinNode* n4 = new BinNode{ 4, false, nullptr, nullptr };
-    BinNode* n5 = new BinNode{ 5, false, nullptr, nullptr };
-    BinNode* n6 = new BinNode{ 6, false, nullptr, nullptr };
-    BinNode* n7 = new BinNode{ 7, false, nullptr, nullptr };
-    BinNode* n8 = new BinNode{ 8, false, nullptr, nullptr };
-    BinNode* n9 = new BinNode{ 9, false, nullptr, nullptr };
-    BinNode* n10 = new BinNode{ 10, false, nullptr, nullptr };
-    BinNode* n11 = new BinNode{ 11, false, nullptr, nullptr };
-
-    // 构建树
-    n1->left = n2;  n1->right = n3;
-    n2->left = n4;  n2->right = n5;
-    n3->left = n6;  n3->right = n7;
-    n4->left = n8;  n4->right = n9;
-    n8->left = n10; n8->right = n11;
-
-    BinTree root = n1;          // 根指针
-
-    int res[20];                // 足够大的数组存放层序结果
-    int cnt = 0;
-
-    // 调用函数（idx 和 len 未使用，可传 0）
-    LevelOrder(root, 0, 0, res, cnt);
+    //const int MAX = 20;          // 数组容量，索引0闲置，有效索引 1 ~ MAX-1
+    //BinNode tree[MAX];
+    //InitBinTree(tree, MAX);
+    //// 构建如下二叉树（索引从1开始）
+    ////         1
+    ////        / \
+    ////       2   3
+    ////      / \   \
+    ////     4   5   6
+    //tree[1].data = 1;  tree[1].isEmpty = false;
+    //tree[2].data = 2;  tree[2].isEmpty = false;
+    //tree[3].data = 3;  tree[3].isEmpty = false;
+    //tree[4].data = 4;  tree[4].isEmpty = false;
+    //tree[5].data = 5;  tree[5].isEmpty = false;
+    //tree[6].data = 6;  tree[6].isEmpty = false;
+    // //注意：节点3的左孩子(6)为空，右孩子(7)为空，它们会保持 isEmpty=true
+    //int result[MAX];    // 存放遍历结果
+    //int count = 0;
+    //// 先序遍历
+    //count = 0;
+    //PreOrder(tree, 1, MAX, result, count);
+    //cout << "PreOrder:  ";
+    //for (int i = 0; i < count; ++i)
+    //    cout << result[i] << " ";
+    //cout << endl;
+    //// 中序遍历
+    //count = 0;
+    //InOrder(tree, 1, MAX, result, count);
+    //cout << "InOrder:   ";
+    //for (int i = 0; i < count; ++i)
+    //    cout << result[i] << " ";
+    //cout << endl;
+    //// 后序遍历
+    //count = 0;
+    //PostOrder(tree, 1, MAX, result, count);
+    //cout << "PostOrder: ";
+    //for (int i = 0; i < count; ++i)
+    //    cout << result[i] << " ";
+    //cout << endl;
+    //// 手动创建 11 个节点
+    //BinNode* n1 = new BinNode{ 1, false, nullptr, nullptr };
+    //BinNode* n2 = new BinNode{ 2, false, nullptr, nullptr };
+    //BinNode* n3 = new BinNode{ 3, false, nullptr, nullptr };
+    //BinNode* n4 = new BinNode{ 4, false, nullptr, nullptr };
+    //BinNode* n5 = new BinNode{ 5, false, nullptr, nullptr };
+    //BinNode* n6 = new BinNode{ 6, false, nullptr, nullptr };
+    //BinNode* n7 = new BinNode{ 7, false, nullptr, nullptr };
+    //BinNode* n8 = new BinNode{ 8, false, nullptr, nullptr };
+    //BinNode* n9 = new BinNode{ 9, false, nullptr, nullptr };
+    //BinNode* n10 = new BinNode{ 10, false, nullptr, nullptr };
+    //BinNode* n11 = new BinNode{ 11, false, nullptr, nullptr };
+    //// 构建树
+    //n1->left = n2;  n1->right = n3;
+    //n2->left = n4;  n2->right = n5;
+    //n3->left = n6;  n3->right = n7;
+    //n4->left = n8;  n4->right = n9;
+    //n8->left = n10; n8->right = n11;
+    //BinTree root = n1;          // 根指针
+    //int res[20];                // 足够大的数组存放层序结果
+    //int cnt = 0;
+    //// 调用函数（idx 和 len 未使用，可传 0）
+    //LevelOrder(root, 0, 0, res, cnt);
     /*int am[3] = { -1, 0, 9 };
     int bm[4] = { -25, -10, 10, 11 };
     int cm[5] = { 2, 9, 17, 30, 41 };
@@ -2312,25 +1694,7 @@ int main() {
 //for (int i = 0; i < 11; ++i)cout << amm[i] << " ";
 //    return 0;
 
-#pragma region 二叉树转中缀表达式2017
-//// 构造叶子节点
-    //BTree* a = CreateBNode("a");
-    //BTree* b = CreateBNode("b");
-    //BTree* c = CreateBNode("c");
-    //BTree* d = CreateBNode("d");
-    //// 构造运算符节点：-(d)
-    //BTree* neg_d = CreateBNode("-", nullptr, d);
-    //// 构造 *(c, -(d))
-    //BTree* mul_c_neg = CreateBNode("*", c, neg_d);
-    //// 构造 +(a, b)
-    //BTree* add_a_b = CreateBNode("+", a, b);
-    //// 构造根节点 *( +(a,b), *(c, -(d)) )
-    //BTree* root = CreateBNode("*", add_a_b, mul_c_neg);
-    //// 调用题目要求的输出函数
-    //cout << "算法输出结果: ";
-    //PrintInExpression(root);
-    //cout << "真题样例结果: (a+b)*(c*(-d))" << endl;
-#pragma endregion
+
 
     
 

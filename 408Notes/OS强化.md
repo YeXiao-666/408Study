@@ -62,10 +62,6 @@
 
 
 
-
-
-
-
 ![1cbab1f0-955e-4ee6-b23c-05877176f6eb](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/1cbab1f0-955e-4ee6-b23c-05877176f6eb.png)![d2f461d0-6fcd-41a0-a3f2-8ab59173ca3b](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/d2f461d0-6fcd-41a0-a3f2-8ab59173ca3b.png)![f90dc3f6-8264-4569-9000-9f09d16921a2](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/f90dc3f6-8264-4569-9000-9f09d16921a2.png)
 
 
@@ -154,7 +150,41 @@
 
 
 
-![01e0f996-f888-4009-a329-245547d8094b](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/01e0f996-f888-4009-a329-245547d8094b.png)
+![01e0f996-f888-4009-a329-245547d8094b](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/01e0f996-f888-4009-a329-245547d8094b.png)![ffa3fc63-7a7b-4984-962d-2c85e5d0ed01](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/ffa3fc63-7a7b-4984-962d-2c85e5d0ed01.png)
+
+
+
+#### 一-忙等![d37c1914-fd09-434d-a9b9-82d376610d84](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/d37c1914-fd09-434d-a9b9-82d376610d84.png)![de5f55ae-6634-49c4-9b20-d2207cb22648](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/de5f55ae-6634-49c4-9b20-d2207cb22648.png)
+
+
+
+
+
+#### 二-睡觉
+
+![de9c6681-17e7-4637-a3ff-e3120f90078c](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/de9c6681-17e7-4637-a3ff-e3120f90078c.png)![39abf3dc-159b-40ba-a55b-27592381e693](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/39abf3dc-159b-40ba-a55b-27592381e693.png)![30b42cfa-6d61-4b76-8dea-b6c3b8716dc1](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/30b42cfa-6d61-4b76-8dea-b6c3b8716dc1.png)
+
+没有顾客就阻塞等待，等待顾客进入V个customer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

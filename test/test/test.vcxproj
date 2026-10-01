@@ -129,6 +129,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="408DS实现合集.cpp" />
+    <ClCompile Include="408Real.cpp" />
     <ClCompile Include="Algorithm.cpp" />
     <ClCompile Include="Cube.cpp" />
     <ClCompile Include="Math.cpp" />
