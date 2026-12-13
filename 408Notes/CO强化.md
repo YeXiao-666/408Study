@@ -54,7 +54,7 @@
 
 
 
-#### CPU支持的最大内存容量！！！
+#### CPU支持的最大内存容量！！！00
 
 ![d4c8ea79-ac45-47f1-b6de-7524a65f7d99](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/d4c8ea79-ac45-47f1-b6de-7524a65f7d99.png)![860d4ab6-30e4-4867-9828-22fd146c7ec4](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/860d4ab6-30e4-4867-9828-22fd146c7ec4.png)![434ac3fd-5e15-4636-990a-be4384102d42](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/434ac3fd-5e15-4636-990a-be4384102d42.png)
 
@@ -133,8 +133,6 @@ load和运算类指令有无写回寄存器的操作
 ## 5.3.4单总线结构数据通路的特点
 
 ![47a3d544-d77a-4937-8463-f5172f5ba3a2](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/47a3d544-d77a-4937-8463-f5172f5ba3a2.png)![774420a3-efc8-4d82-a14b-4c4a83fcf73d](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/774420a3-efc8-4d82-a14b-4c4a83fcf73d.png)![b347f1d9-3216-486c-91b4-421dfc881f33](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/b347f1d9-3216-486c-91b4-421dfc881f33.png)![f14d7120-f968-49ed-80e0-a73b1d28576a](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/f14d7120-f968-49ed-80e0-a73b1d28576a.png)![ec1c562c-4064-4f05-bce9-77d55452e0c7](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/ec1c562c-4064-4f05-bce9-77d55452e0c7.png)![6d09ecab-646e-4afe-9ec3-a40f2a2fc5bf](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/6d09ecab-646e-4afe-9ec3-a40f2a2fc5bf.png)![069a413f-01fd-422c-9a7d-5c6eb1f6766e](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/069a413f-01fd-422c-9a7d-5c6eb1f6766e.png)![e72603de-f019-4c06-b8eb-a143f32f4256](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/e72603de-f019-4c06-b8eb-a143f32f4256.png) ![ae6f51a5-e9c0-48d3-91eb-96b20839d3c2](file:///C:/Users/DELL/Desktop/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/408Notes/Typedown/ae6f51a5-e9c0-48d3-91eb-96b20839d3c2.png)
-
-
 
 
 

@@ -1253,7 +1253,7 @@ $$PA = LA + R_{base}$$
 
 #### 2. 边界约束与保护机制
 
-* **实现方式**：通过设置一个简单的**界限寄存器**来检查用户进程的写/读地址是否越界，防止用户进程破坏操作系统内核。
+* ；**实现方式**：通过设置一个简单的**界限寄存器**来检查用户进程的写/读地址是否越界，防止用户进程破坏操作系统内核。
 
 * **碎片特征**：会产生**内部碎片**（即用户区空间大于进程实际所需大小时，剩余未被使用的连续空间）。**绝不产生外部碎片**。
 
@@ -1606,12 +1606,12 @@ $$PA = LA + R_{base}$$
 * 第二次访问内存：访问目标内存单元 。
   
   
-
-![9f5beaa17d07de413db20f39a3a7b0c4_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/9f5beaa17d07de413db20f39a3a7b0c4_720.jpg)![1e70c3b5182ed37b1784e0c4ec824c8b_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/1e70c3b5182ed37b1784e0c4ec824c8b_720.jpg)![b87c317dbe3bdc0076bfdd7d2f3f1d8b_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/b87c317dbe3bdc0076bfdd7d2f3f1d8b_720.jpg)![188af69f043069489b401a218c302d87](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Ori/188af69f043069489b401a218c302d87.jpg)![b33def37581303f7da3bba5bc35a8929_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/b33def37581303f7da3bba5bc35a8929_720.jpg)![83e4c58e0d5c1e299b351e193ac2c642_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/83e4c58e0d5c1e299b351e193ac2c642_720.jpg)
-
-
-
-
+  
+  
+  
+  
+  
+  
 
 ## 3.1_8 具有快表的地址变换机构（TLB Translation Lookaside Buffer）
 
@@ -1673,7 +1673,7 @@ $$PA = LA + R_{base}$$
 
 
 
-![88a9b97228f5270818b35a205213f03c](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Ori/88a9b97228f5270818b35a205213f03c.jpg)![cf39ae2a7c196fd4cf2d9e8c747de584_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/cf39ae2a7c196fd4cf2d9e8c747de584_720.jpg)![0dfbb255587eba7fa060a5fea4a07e73_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/0dfbb255587eba7fa060a5fea4a07e73_720.jpg)![514bf5f0b222f7150e6c6c527bcc7c98_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/514bf5f0b222f7150e6c6c527bcc7c98_720.jpg)![6729fe2f630e11b891837da459c5c986_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/6729fe2f630e11b891837da459c5c986_720.jpg)![1efeaaca273f95e5d3542a64e2f26464_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/1efeaaca273f95e5d3542a64e2f26464_720.jpg)![e76ade46d2eab7153829b06994c72735_720](file:///C:/Users/DELL/Documents/Tencent%20Files/1725464894/nt_qq/nt_data/Pic/2026-05/Thumb/e76ade46d2eab7153829b06994c72735_720.jpg)
+
 
 ## 3.1_9 两级页表
 
@@ -1909,7 +1909,7 @@ $$PA = LA + R_{base}$$
 
 ![07737ea0-d162-4a5d-a137-094041bbbb48](file:///C:/Users/DELL/Pictures/Typedown/07737ea0-d162-4a5d-a137-094041bbbb48.png)![ed3391c9-ab4f-498d-8b8d-4d18c648a98d](file:///C:/Users/DELL/Pictures/Typedown/ed3391c9-ab4f-498d-8b8d-4d18c648a98d.png)
 
-![屏幕截图(5)](C:\Users\DELL\Pictures\Screenshots\屏幕截图(5).png)![屏幕截图(7)](C:\Users\DELL\Pictures\Screenshots\屏幕截图(7).png)![116ef3ca-cd50-4521-b1be-dface645c3bb](file:///C:/Users/DELL/Pictures/Typedown/116ef3ca-cd50-4521-b1be-dface645c3bb.png)![a1eeeaa2-6aad-4d06-8fd0-6e51ac0cdcdc](file:///C:/Users/DELL/Pictures/Typedown/a1eeeaa2-6aad-4d06-8fd0-6e51ac0cdcdc.png)![37f043fb-031c-469f-af51-bab784d1d634](file:///C:/Users/DELL/Pictures/Typedown/37f043fb-031c-469f-af51-bab784d1d634.png)![54910c81-9e3c-4032-b328-72d0252ce83f](file:///C:/Users/DELL/Pictures/Typedown/54910c81-9e3c-4032-b328-72d0252ce83f.png)![3afee30c-8aa5-4156-90b7-9146e2bc5549](file:///C:/Users/DELL/Pictures/Typedown/3afee30c-8aa5-4156-90b7-9146e2bc5549.png)
+![116ef3ca-cd50-4521-b1be-dface645c3bb](file:///C:/Users/DELL/Pictures/Typedown/116ef3ca-cd50-4521-b1be-dface645c3bb.png)![a1eeeaa2-6aad-4d06-8fd0-6e51ac0cdcdc](file:///C:/Users/DELL/Pictures/Typedown/a1eeeaa2-6aad-4d06-8fd0-6e51ac0cdcdc.png)![37f043fb-031c-469f-af51-bab784d1d634](file:///C:/Users/DELL/Pictures/Typedown/37f043fb-031c-469f-af51-bab784d1d634.png)![54910c81-9e3c-4032-b328-72d0252ce83f](file:///C:/Users/DELL/Pictures/Typedown/54910c81-9e3c-4032-b328-72d0252ce83f.png)![3afee30c-8aa5-4156-90b7-9146e2bc5549](file:///C:/Users/DELL/Pictures/Typedown/3afee30c-8aa5-4156-90b7-9146e2bc5549.png)
 
 ## 3.1_11 段页式的管理方式
 

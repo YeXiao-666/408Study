@@ -13,7 +13,7 @@ namespace My408
 {
 #pragma region 排序算法
 
-
+    
     //堆排序 ： 最好最坏均为时间：O(nlogn), 空间:O(1) 不稳定
 #pragma region 堆排序
     
@@ -856,69 +856,7 @@ public:
     }
 };
 
-//int ComponentCnt(int g[5][5])
-//{
-//    int S[5] = { -1,-1,-1,-1,-1 };
-//
-//    
-//}
-#pragma endregion
-#pragma region 并查集数组
-#define MAX_SIZE 10   // 定义并查集的最大容量
 
-// Task 1: 定义一个并查集 (用长度为n的数组实现)
-// UFS[i] < 0 表示 i 是根节点，且绝对值 |UFS[i]| 表示该集合的节点总数
-// UFS[i] >= 0 表示 i 的直接父节点是 UFS[i]
-int UFS[MAX_SIZE];
-
-// 初始化并查集
-// 考点：初始化时，必须将所有元素设为独立集合，规模均为1（存放-1）
-void Initial(int n) {
-    for (int i = 0; i < n; i++) {
-        UFS[i] = -1;
-    }
-}
-
-// Task 3: 实现并查集的基本操作 —— 查 Find (带路径压缩)
-// 作用：返回元素 x 所属集合的根节点，并顺手将路径上的节点直接挂到根上
-int Find(int x) {
-    // 递归边界：找到了根节点（值为负数）
-    if (UFS[x] < 0) {
-        return x;
-    }
-
-    // 逻辑跃迁：递归寻找根节点，并在回溯归位时执行路径压缩
-    // 这里是408大题极易漏写的得分点，将当前节点的父指针直接指向最终找到的根
-    UFS[x] = Find(UFS[x]);
-
-    return UFS[x];
-}
-
-// Task 2: 实现并查集的基本操作 —— 并 Union (按规模合并 / Union by Size)
-// 作用：将元素 x 和 y 所在的两个集合合并，小树并入大树
-void Union(int x, int y) {
-    int root_x = Find(x);
-    int root_y = Find(y);
-
-    // 若已经属于同一个集合，则无需合并
-    if (root_x == root_y) {
-        return;
-    }
-
-    // 核心心法：小树并入大树 (按规模合并)
-    // 注意：UFS中根节点存的是负数，负数越小，代表集合规模越大 (绝对值大)
-    if (UFS[root_x] < UFS[root_y]) {
-        // 此时 |UFS[root_x]| > |UFS[root_y]|，x 所在的树节点更多
-        UFS[root_x] += UFS[root_y]; // 将 y 的规模累加给 x
-        UFS[root_y] = root_x;       // y 所在树的根节点认 root_x 为父
-    }
-    else {
-        // y 所在的树规模更大，或者两者规模相等
-        UFS[root_y] += UFS[root_x]; // 将 x 的规模累加给 y
-        UFS[root_x] = root_y;       // x 所在树的根节点认 root_y 为父
-    }
-}
-#pragma endregion
 
 
 #pragma region Stack
@@ -1455,11 +1393,6 @@ int CalSum1(BinTree n, int dep)
 #pragma endregion
 #pragma endregion
 
-
-
-
-
-
 #pragma region 图
 struct MGraph
 {
@@ -1489,7 +1422,114 @@ struct MGraph
 
 #pragma endregion
 
+
+
+#include <iostream>
+#include <vector>
+#include <climits>
+#include <iomanip>
+#include <algorithm>
+using namespace std;
+
+const int INF = INT_MAX;
+
+class LoserTree {
+    int k;
+    vector<int> key;   // 大小 2*k+1，叶子 [k, 2k-1]，虚段在 2k
+    vector<int> ls;    // ls[0] 冠军，ls[1..k-1] 败者
+public:
+    explicit LoserTree(int k) : k(k), key(2 * k + 1, INF), ls(k, 0) {}
+
+    void adjust(int s) {
+        int t = (s + k) / 2;
+        while (t > 0) {
+            if (key[s + k] > key[ls[t] + k]) {
+                swap(s, ls[t]);       // 败者留节点，胜者继续上
+            }
+            t /= 2;
+        }
+        ls[0] = s;
+    }
+
+    void build(const vector<int>& keys) {
+        key[2 * k] = -INF;              // 虚段：编号 k，关键字为负无穷
+        for (int i = 0; i < k; ++i) key[i + k] = keys[i];
+        fill(ls.begin(), ls.end(), k);   // 所有内部节点初始指向虚段
+        for (int i = 0; i < k; ++i) adjust(i);
+    }
+
+    int winner() const { return ls[0]; }
+    int keyOf(int s) const { return key[s + k]; }
+    void replace(int s, int nk) { key[s + k] = nk; adjust(s); }
+
+    void printKeys() const {
+        cout << "  各关键字 key: [";
+        for (int i = 0; i < k; ++i) {
+            if (key[i + k] == INF) cout << "INF";
+            else cout << setw(2) << key[i + k];
+            if (i < k - 1) cout << ", ";
+        }
+        cout << "]  ";
+    }
+
+    void printTree() const {
+        cout << "败者树: [冠军=段" << ls[0] << "(值" << keyOf(ls[0]) << ")";
+        for (int i = 1; i < k; ++i) cout << ", ls[" << i << "]=段" << ls[i];
+        cout << "]";
+    }
+};
+
+void kWayMergeWithLog(const vector<vector<int>>& runs, int k) {
+    LoserTree lt(k);
+    vector<int> ptr(k, 0), keys(k, INF);
+
+    for (int i = 0; i < k && i < (int)runs.size(); ++i)
+        if (!runs[i].empty()) keys[i] = runs[i][0];
+    lt.build(keys);
+
+    cout << "===== 初始化完成 =====" << endl;
+    cout << "初始各段: ";
+    for (int i = 0; i < k; ++i) {
+        cout << "段" << i << "[";
+        for (int x : runs[i]) cout << x << " ";
+        cout << "] ";
+    }
+    cout << "\n------------------------\n" << endl;
+
+    int step = 1;
+    vector<int> result;
+
+    while (true) {
+        int w = lt.winner();
+        if (lt.keyOf(w) == INF) break;
+
+        cout << "[第 " << step++ << " 步] ★ 冠军：段" << w
+            << "，值 = " << lt.keyOf(w) << endl;
+        lt.printKeys();  cout << endl;
+        lt.printTree();  cout << "\n------------------------\n" << endl;
+
+        result.push_back(runs[w][ptr[w]]);
+        ++ptr[w];
+        int nk = (ptr[w] < (int)runs[w].size()) ? runs[w][ptr[w]] : INF;
+        lt.replace(w, nk);
+    }
+
+    cout << "===== 归并结束 =====" << endl;
+    cout << "最终有序序列: ";
+    for (int x : result) cout << x << " ";
+    cout << "\n======================\n" << endl;
+}
 int main()  {
+
+
+    vector<vector<int>> runs = {
+        {10, 20},    // 段 0
+        {5, 15},     // 段 1
+        {2, 25},     // 段 2
+        {1, 30},     // 段 3
+        {12, 40}     // 段 4
+    };
+    kWayMergeWithLog(runs, 5);
 #pragma region 迪杰斯特拉算法 网络拓扑
     //// 使用哈希表构建无向图的邻接表表示
         //unordered_map<string, vector<pair<string, int>>> graph;

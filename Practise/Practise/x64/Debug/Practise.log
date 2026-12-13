@@ -1,12 +1,14 @@
 ﻿  408Real.cpp
-C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(785,6): warning C4326: “main”的返回类型应为“int”而非“void”
-  Test.cpp
-C:\Users\DELL\Desktop\学习笔记\Practise\Practise\Test.cpp(368,9): warning C4005: “MaxSize”: 宏重定义
-      C:\Users\DELL\Desktop\学习笔记\Practise\Practise\Test.cpp(7,9):
-      参见“MaxSize”的前一个定义
-  
-  正在生成代码...
-C:\Users\DELL\Desktop\学习笔记\Practise\Practise\Test.cpp(1186,1): warning C4715: “MyFind”: 不是所有的控件路径都返回值
-C:\Users\DELL\Desktop\学习笔记\Practise\Practise\Test.cpp(1205,1): warning C4715: “MyUnion”: 不是所有的控件路径都返回值
-C:\Users\DELL\Desktop\学习笔记\Practise\Practise\Test.cpp(1225,1): warning C4715: “Mid”: 不是所有的控件路径都返回值
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(749,14): warning C4101: “c1”: 未引用的局部变量
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(749,6): warning C4101: “a1”: 未引用的局部变量
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(749,10): warning C4101: “b1”: 未引用的局部变量
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(950,4): warning C4154: 删除数组表达式；转换到提供的指针
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(976,4): warning C4154: 删除数组表达式；转换到提供的指针
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(985,4): warning C4154: 删除数组表达式；转换到提供的指针
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(990,2): warning C4154: 删除数组表达式；转换到提供的指针
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(1119,8): warning C4267: “初始化”: 从“size_t”转换到“int”，可能丢失数据
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(1383,22): warning C4267: “=”: 从“size_t”转换到“int”，可能丢失数据
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(1620,6): warning C4326: “main”的返回类型应为“int”而非“void”
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(905,1): warning C4715: “FindMid”: 不是所有的控件路径都返回值
+C:\Users\DELL\Desktop\学习笔记\Practise\Practise\408Real.cpp(1533,1): warning C4715: “subfunc”: 不是所有的控件路径都返回值
   Practise.vcxproj -> C:\Users\DELL\Desktop\学习笔记\Practise\x64\Debug\Practise.exe

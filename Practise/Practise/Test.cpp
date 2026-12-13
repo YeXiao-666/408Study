@@ -3,6 +3,9 @@
 #include <vector>
 #include <string>
 #include <bitset>
+#include <algorithm>
+#include <random>
+#include <queue>
 using namespace std;
 #define MaxSize 20
 typedef struct node
@@ -28,29 +31,239 @@ struct GraphMatrix
     int adjMatrix[MaxSize][MaxSize];
 };
 // ==================== 2. 邻接表实现（静态数组模拟链表） ====================
-struct Edge {
-    int to;       // 目标顶点
-    int next;     // 同起点的下一条边在 edges 中的下标
-};
 // 2. 邻接表 (Adjacency List)
 typedef struct ArcNode {   // 边节点
     int adjvex;            // 该弧所指向的顶点的位置
     struct ArcNode* next;  // 指向下一条弧的指针
-    // int weight;         // 网的边权值，此处视无权图省略
+    int weight;            // 网的边权值
 } ArcNode;
 
 typedef struct {           // 顶点表节点
     int data;              // 顶点信息
     ArcNode* firstarc;     // 指向第一条依附该顶点的弧的指针
-} VNode, AdjList[MaxSize]; //邻接表的的顶点 即VNode数组
+} VNode; //邻接表的的顶点 即VNode数组
 
 typedef struct {
-    AdjList vertices;      // 邻接表
+    VNode vertices[MaxSize];      // 邻接表
     int n, e;              // 顶点数 n, 边数 e
 } ALGraph;               //提供邻接表的边 顶点信息
 
+#pragma region 邻接多重表 十字链表
+
+//十字链表
+
+
+//边结点
+struct ArcBox
+{
+    int tail, head;
+    ArcBox* tlink, * hlink;  // tlink为指向同一起点的边（出度链表） hlink（入度链表）
+    int weight;
+};
+
+//顶点
+struct VerNode
+{
+    char data;
+    ArcBox* firstin, * firstout;// in：入边链表（计算入度）， out：出边（出度）
+};
+//十字链表
+struct OLGraph
+{
+    VerNode verList[MaxSize];
+    int n, e;
+};
+
+///邻接多重表 无向图！
+
+//边结点
+struct EBox
+{
+    bool visited;  //是否被访问过
+    int iver, jver;
+    EBox* ilink, * jlink;  // 从i下标访问过来，ilink对应i的下条边，jlink同理
+    int weight;
+};
+
+//顶点结点
+struct VerBox
+{
+    char data;
+    EBox* first;
+};
+
+//邻接多重表
+struct AMLGraph
+{
+    VerBox verList[MaxSize];
+    int n, e;
+};
+//遍历
+
+void AMLG(AMLGraph G)
+{
+    for (int i = 0; i < G.n; ++i)
+    {
+        EBox* e = G.verList[i].first;
+        cout << G.verList[i].data << "  邻接多重表:  ";
+        while (e)
+        {
+            int other, w = e->weight;
+            if (i == e->iver)            // 我是 iver，另一端是 jver
+            {
+                other = e->jver;
+                e = e->ilink;            // 沿 ilink 继续走
+            }
+            else                         // 我是 jver，另一端是 iver
+            {
+                other = e->iver;
+                e = e->jlink;            // 沿 jlink 继续走
+            }
+            cout << G.verList[other].data << "(" << w << ") ";
+        }
+        cout << endl;
+    }
+}
+
+void AMLGOver(AMLGraph G)
+{
+    for (int i = 0; i < G.n; ++i)
+    {
+        EBox* e = G.verList[i].first;
+        cout << G.verList[i].data << "  邻接多重表:  ";
+        while (e)
+        {
+            if (!e->visited)
+            {
+                cout << G.verList[i].data << "(" << e->weight << ") ";
+                e->visited = true;
+            }
+            if (i == e->iver) e = e->ilink;
+            else e = e->jlink;
+            
+        }
+        cout << endl;
+    }
+}
+
+
+void CountOLGin(OLGraph G, int in = 1)
+{
+    for (int i = 0; i < G.n; ++i)
+    {
+        ArcBox* a = (in == 1) ? G.verList[i].firstin : G.verList[i].firstout;
+        int ind = 0;
+        while (a)
+        {
+            ind++;
+            a = (in == 1) ? a->hlink : a->tlink;
+        }
+        if (in)cout << G.verList[i].data << " 的 入度为 ：" << ind;
+        else cout << G.verList[i].data << " 的 出度为 ：" << ind;
+        cout << endl;
+    }
+}
+//======================= 创建函数 =======================//
+// edges 中每个元素格式：{u, v} 或 {u, v, w}
+void CreateOLGraph(OLGraph& G, const vector<char>& vdata,
+    const vector<vector<int>>& edges)
+{
+    G.n = (int)vdata.size();
+    G.e = (int)edges.size();
+    for (int i = 0; i < G.n; ++i)
+    {
+        G.verList[i].data = vdata[i];
+        G.verList[i].firstin = nullptr;
+        G.verList[i].firstout = nullptr;
+    }
+    for (auto& ed : edges)
+    {
+        int u = ed[0], v = ed[1];
+        int w = (ed.size() > 2) ? ed[2] : 1;
+
+        ArcBox* a = new ArcBox;
+        a->tail = u;  a->head = v;  a->weight = w;
+
+        // 头插到 u 的出度链表
+        a->tlink = G.verList[u].firstout;
+        G.verList[u].firstout = a;
+
+        // 头插到 v 的入度链表
+        a->hlink = G.verList[v].firstin;
+        G.verList[v].firstin = a;
+    }
+}
+
+void CreateAMLGraph(AMLGraph& G, const vector<char>& vdata,
+    const vector<vector<int>>& edges)
+{
+    G.n = (int)vdata.size();
+    G.e = (int)edges.size();
+    for (int i = 0; i < G.n; ++i)
+    {
+        G.verList[i].data = vdata[i];
+        G.verList[i].first = nullptr;
+    }
+    for (auto& ed : edges)
+    {
+        int i = ed[0], j = ed[1];
+        int w = (ed.size() > 2) ? ed[2] : 1;
+
+        EBox* b = new EBox;
+        b->visited = false;
+        b->iver = i;  b->jver = j;  b->weight = w;
+
+        // 头插到 i 的边链表
+        b->ilink = G.verList[i].first;
+        G.verList[i].first = b;
+
+        // 头插到 j 的边链表
+        b->jlink = G.verList[j].first;
+        G.verList[j].first = b;
+    }
+}
+
+
+#pragma endregion
+
+
+
+// 【修改】邻接矩阵 DFS 判环
+bool DFS_M_Cycle(GraphMatrix G, int cur, int parent) {
+    visited[cur] = true;
+
+    for (int i = 0; i < G.n; ++i) {
+        if (G.adjMatrix[cur][i] == 1) { // 存在边
+            if (!visited[i]) {
+                // 如果没访问过，递归去访问，当前的 cur 变成了下一层的 parent
+                if (DFS_M_Cycle(G, i, cur)) return true;
+            }
+            else if (i != parent) {
+                // 【关键】如果访问过，且不是父节点，说明找到了环！
+                return true;
+            }
+        }
+    }
+    return false;
+}
+// 邻接表同理，遍历链表时判断
+bool DFS_AdjT_Cycle(ALGraph adj, int cur, int parent) {
+    visited[cur] = true;
+    ArcNode* node = adj.vertices[cur].firstarc;
+    while (node) {
+        int v = node->adjvex;
+        if (!visited[v]) {
+            if (DFS_AdjT_Cycle(adj, v, cur)) return true;
+        }
+        else if (v != parent) {
+            return true; // 找到环
+        }
+        node = node->next;
+    }
+    return false;
+}
 // 全局访问标记数组
-bool visited[MaxSize];
+bool visited[MaxSize]{ false };
 
 
 // 邻接矩阵的 DFS
@@ -68,18 +281,19 @@ void DFS_M(GraphMatrix G, int cur) {
 }
 
 // 邻接表 DFS 核心
-void DFS_AdjT(AdjList adj, int cur)
+void DFS_AdjT(ALGraph adj, int cur)
 {
     cout << "AdjList DFS邻接表访问 : " << cur << " " << endl;             // 访问初始顶点 (伪代码，比如 printf)
     visited[cur] = true;     // 标记为已访问
 
     // 扫描邻接矩阵的第 v 行 , 先搜 该起始节点 v --> 出度 相连的节点 
-    ArcNode* node = adj[cur].firstarc;
+    ArcNode* node = adj.vertices[cur].firstarc;
     // 【修复】必须遍历整个链表，在内部判断
-    for (; node; node = node->next) {
+    while(node)
+    {
         if (!visited[node->adjvex])
             DFS_AdjT(adj, node->adjvex);
-
+        node = node->next;
     }
     //cout << "退栈前，逆拓扑序列：DFS访问 : " << cur << " " << endl;
 }
@@ -105,21 +319,22 @@ void DFS(GraphMatrix G, int cur = 0)
 
 // 邻接表 DFS 包装 (处理非连通)
 void DFS_ALG(ALGraph G, int start = 0) {
-    for (int i = 0; i < G.n; ++i) visited[i] = false;
-    DFS_AdjT(G.vertices, start);
-
+    DFS_AdjT(G, start);
+    int n = 1;
     for (int i = 0; i < G.n; ++i) {
 
         if (!visited[i])
         {
+            n++;
             cout << " 调用 Call DFS " << endl;
-            DFS_AdjT(G.vertices, i);
+            DFS_AdjT(G, i);
         }
 
     }
     cout << endl;
+    cout << "共 " << n << " 个连通分量" << endl;
 }
-
+typedef unsigned int uint32;
 // 邻接矩阵 BFS 核心
 void BFS_M(GraphMatrix G, int cur = 0)
 {
@@ -627,11 +842,11 @@ void InsertSort(int a[], int n)
     for (int i = 1; i < n; ++i)
     {
         int key = a[i];
+        if (key > a[i - 1]) continue;
         int j = i - 1;
-        while (j >= 0 && a[j] > key)
+        for (j = i - 1; j >= 0 && a[j] > key;--j)
         {
             a[j + 1] = a[j];
-            --j;
         }
         a[j+1] = key;
     }
@@ -655,7 +870,22 @@ void InsertSort2(int a[], int n)
         a[l] = key;
     }
 }
-
+void SelectSort(int a[], int n)
+{
+    int idx = 0;
+    for (int i = 0; i < n - 1; ++i)
+    {
+        idx = i;
+        for (int j = i + 1; j < n; ++j)
+            if (a[j] < a[idx])
+            {
+                idx = j;
+            }
+        if (idx != i) {                  // 交换到正确位置
+            swap(a[i], a[idx]);
+        }
+    }
+}
 void QuickSort(int *a, int l, int r)
 {
     if (l >= r)return;
@@ -672,6 +902,31 @@ void QuickSort(int *a, int l, int r)
     QuickSort(a, i+1, r);
 }   
 
+void quicksort(int a[], int l, int r)
+{
+    if (l >= r)return;
+
+    int i = l, j = r;
+
+    while (i < j)
+    {
+        while(i < j && a[j] <= a[l]) --j;
+        while (i < j && a[i] >= a[l]) ++i;
+        swap(a[i], a[j]);
+    }
+    swap(a[i], a[l]);
+
+    quicksort(a, l, i - 1);
+    quicksort(a, i + 1, r);
+
+}
+
+void mergesort(int a[], int l, int r)
+{
+    if (l >= r)return;
+
+
+}
 void MergeSort(int a[], int l, int r)
 {
     if (l >= r)return;
@@ -836,106 +1091,17 @@ void TestOne(const std::string& name, const std::vector<int>& arr) {
 #pragma endregion
 
 #pragma region 并查集UFS
-// 宏定义 10 个元素
-constexpr int N = 10;
-int UFS[N];
-// 初始化：全部置为 -1，代表10个独立的集合，规模均为 1
-void Init() 
-{
-    for (int i = 0; i < N; ++i) UFS[i] = -1;
-}
-// 核心操作 1：查 (带路径压缩)
-int Find(int x) 
-{
-    // 递归基：值为负数，说明找到了龙头老大
-    if (UFS[x] < 0) return x;
-
-    // 递归向上传递寻找根节点
-    int root = Find(UFS[x]);
-
-    // 核心考点：递归回溯阶段执行路径压缩
-    // 如果当前节点的直接父亲不是根节点，则将其拍平挂到根节点下
-    if (UFS[x] != root) 
-    {
-        UFS[x] = root; // 核心压缩赋值
-    }
-
-    return root;
-}
-
-// 核心操作 2：并 (按规模合并 Union by Size)
-void Union(int x, int y) {
-    int root_x = Find(x);
-    int root_y = Find(y);
-
-    if (root_x == root_y) return; // 已在同一集合
-
-    // 注意：存的是负数规模，值越小说明绝对规模越大 (小树并入大树)
-    if (UFS[root_x] <= UFS[root_y]) {
-        UFS[root_x] += UFS[root_y]; // 大树合并小树规模
-        UFS[root_y] = root_x;       // 小树根节点认大树根节点为父
-    }
-    else {
-        UFS[root_y] += UFS[root_x];
-        UFS[root_x] = root_y;
-    }
-}
-
-
-
-// 测试代码
-// // --- 辅助可视化函数 ---
-//void PrintArray(const char* msg) {
-//    std::cout << msg << "\n[ ";
-//    for (int i = 0; i < N; ++i) {
-//        if (UFS[i] >= 0) std::cout << " "; // 对齐负号
-//        std::cout << UFS[i] << (i == N - 1 ? " " : ", ");
-//    }
-//    std::cout << "]\n";
-//}
-//// 递归打印单棵树的层级结构
-//void PrintTreeRecursive(int node, int depth, const std::string& prefix) {
-//    if (depth == 0) {
-//        std::cout << "根节点 " << node << " (集合规模: " << -UFS[node] << ")\n";
-//    }
-//
-//    // 收集该节点的所有子节点
-//    std::vector<int> children;
-//    for (int i = 0; i < N; ++i) {
-//        if (UFS[i] == node) {
-//            children.push_back(i);
-//        }
-//    }
-//
-//    // 递归打印子树
-//    for (size_t i = 0; i < children.size(); ++i) {
-//        int child = children[i];
-//        std::cout << prefix << (i == children.size() - 1 ? "└── " : "├── ");
-//        std::cout << "子节点 " << child << "\n";
-//        // 继续向下查找该子节点的后代
-//        PrintTreeRecursive(child, depth + 1, prefix + (i == children.size() - 1 ? "    " : "│   "));
-//    }
-//}
-//
-//// 打印整个森林（所有根节点及子树）
-//void PrintForest(const char* msg) {
-//    std::cout << "\n==== " << msg << " ====\n";
-//    for (int i = 0; i < N; ++i) {
-//        if (UFS[i] < 0) { // 负数代表该节点是当前集合的根
-//            PrintTreeRecursive(i, 0, "");
-//        }
-//    }
-//    std::cout << "========================\n";
-//}
-//
+//// 宏定义 10 个元素
+//constexpr int N = 10;
+//int UFS[N];
 //// 初始化：全部置为 -1，代表10个独立的集合，规模均为 1
-//void Init() {
+//void Init() 
+//{
 //    for (int i = 0; i < N; ++i) UFS[i] = -1;
-//    PrintArray("==== 初始化 (Initial State) ====");
-//    PrintForest("初始树形状态 (10 个孤立节点)");
 //}
 //// 核心操作 1：查 (带路径压缩)
-//int Find(int x) {
+//int Find(int x) 
+//{
 //    // 递归基：值为负数，说明找到了龙头老大
 //    if (UFS[x] < 0) return x;
 //
@@ -944,15 +1110,14 @@ void Union(int x, int y) {
 //
 //    // 核心考点：递归回溯阶段执行路径压缩
 //    // 如果当前节点的直接父亲不是根节点，则将其拍平挂到根节点下
-//    if (UFS[x] != root) {
-//        std::cout << "  -> 触发路径压缩: 将节点 " << x
-//            << " 的父节点从 " << UFS[x] << " 直接修改为根节点 " << root << "\n";
+//    if (UFS[x] != root) 
+//    {
 //        UFS[x] = root; // 核心压缩赋值
-//        PrintArray("  -> 压缩后数组状态:");
 //    }
 //
 //    return root;
 //}
+//
 //// 核心操作 2：并 (按规模合并 Union by Size)
 //void Union(int x, int y) {
 //    int root_x = Find(x);
@@ -960,77 +1125,114 @@ void Union(int x, int y) {
 //
 //    if (root_x == root_y) return; // 已在同一集合
 //
-//    std::cout << "\n执行 Union(" << x << ", " << y << "): \n";
-//
 //    // 注意：存的是负数规模，值越小说明绝对规模越大 (小树并入大树)
 //    if (UFS[root_x] <= UFS[root_y]) {
 //        UFS[root_x] += UFS[root_y]; // 大树合并小树规模
 //        UFS[root_y] = root_x;       // 小树根节点认大树根节点为父
-//        std::cout << "  (规模判定: " << root_x << " 规模 >= " << root_y << ") 将节点 "
-//            << root_y << " 挂载到 " << root_x << " 下\n";
 //    }
 //    else {
 //        UFS[root_y] += UFS[root_x];
 //        UFS[root_x] = root_y;
-//        std::cout << "  (规模判定: " << root_y << " 规模 > " << root_x << ") 将节点 "
-//            << root_x << " 挂载到 " << root_y << " 下\n";
 //    }
-//    PrintArray("  => Union完成后的状态:");
 //}
+//
+//
+//
+//// 测试代码
+//// // --- 辅助可视化函数 ---
+////void PrintArray(const char* msg) {
+////    std::cout << msg << "\n[ ";
+////    for (int i = 0; i < N; ++i) {
+////        if (UFS[i] >= 0) std::cout << " "; // 对齐负号
+////        std::cout << UFS[i] << (i == N - 1 ? " " : ", ");
+////    }
+////    std::cout << "]\n";
+////}
+////// 递归打印单棵树的层级结构
+////void PrintTreeRecursive(int node, int depth, const std::string& prefix) {
+////    if (depth == 0) {
+////        std::cout << "根节点 " << node << " (集合规模: " << -UFS[node] << ")\n";
+////    }
+////
+////    // 收集该节点的所有子节点
+////    std::vector<int> children;
+////    for (int i = 0; i < N; ++i) {
+////        if (UFS[i] == node) {
+////            children.push_back(i);
+////        }
+////    }
+////
+////    // 递归打印子树
+////    for (size_t i = 0; i < children.size(); ++i) {
+////        int child = children[i];
+////        std::cout << prefix << (i == children.size() - 1 ? "└── " : "├── ");
+////        std::cout << "子节点 " << child << "\n";
+////        // 继续向下查找该子节点的后代
+////        PrintTreeRecursive(child, depth + 1, prefix + (i == children.size() - 1 ? "    " : "│   "));
+////    }
+////}
+////
+////// 打印整个森林（所有根节点及子树）
+////void PrintForest(const char* msg) {
+////    std::cout << "\n==== " << msg << " ====\n";
+////    for (int i = 0; i < N; ++i) {
+////        if (UFS[i] < 0) { // 负数代表该节点是当前集合的根
+////            PrintTreeRecursive(i, 0, "");
+////        }
+////    }
+////    std::cout << "========================\n";
+////}
+////
+////// 初始化：全部置为 -1，代表10个独立的集合，规模均为 1
+////void Init() {
+////    for (int i = 0; i < N; ++i) UFS[i] = -1;
+////    PrintArray("==== 初始化 (Initial State) ====");
+////    PrintForest("初始树形状态 (10 个孤立节点)");
+////}
+////// 核心操作 1：查 (带路径压缩)
+////int Find(int x) {
+////    // 递归基：值为负数，说明找到了龙头老大
+////    if (UFS[x] < 0) return x;
+////
+////    // 递归向上传递寻找根节点
+////    int root = Find(UFS[x]);
+////
+////    // 核心考点：递归回溯阶段执行路径压缩
+////    // 如果当前节点的直接父亲不是根节点，则将其拍平挂到根节点下
+////    if (UFS[x] != root) {
+////        std::cout << "  -> 触发路径压缩: 将节点 " << x
+////            << " 的父节点从 " << UFS[x] << " 直接修改为根节点 " << root << "\n";
+////        UFS[x] = root; // 核心压缩赋值
+////        PrintArray("  -> 压缩后数组状态:");
+////    }
+////
+////    return root;
+////}
+////// 核心操作 2：并 (按规模合并 Union by Size)
+////void Union(int x, int y) {
+////    int root_x = Find(x);
+////    int root_y = Find(y);
+////
+////    if (root_x == root_y) return; // 已在同一集合
+////
+////    std::cout << "\n执行 Union(" << x << ", " << y << "): \n";
+////
+////    // 注意：存的是负数规模，值越小说明绝对规模越大 (小树并入大树)
+////    if (UFS[root_x] <= UFS[root_y]) {
+////        UFS[root_x] += UFS[root_y]; // 大树合并小树规模
+////        UFS[root_y] = root_x;       // 小树根节点认大树根节点为父
+////        std::cout << "  (规模判定: " << root_x << " 规模 >= " << root_y << ") 将节点 "
+////            << root_y << " 挂载到 " << root_x << " 下\n";
+////    }
+////    else {
+////        UFS[root_y] += UFS[root_x];
+////        UFS[root_x] = root_y;
+////        std::cout << "  (规模判定: " << root_y << " 规模 > " << root_x << ") 将节点 "
+////            << root_x << " 挂载到 " << root_y << " 下\n";
+////    }
+////    PrintArray("  => Union完成后的状态:");
+////}
 #pragma endregion
-// 插入辅助函数
-TreeNode* insert(TreeNode* root, int val) {
-    if (!root) return new TreeNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else
-        root->right = insert(root->right, val);
-    return root;
-}
-
-struct TreeNode* searchBST(struct TreeNode* root, int k)
-{
-    if (!root)return nullptr;
-    if (root->data == k)return root;
-    if (k < root->data)
-        return searchBST(root->left, k);
-    else 
-        return searchBST(root->right, k);
-}
-
-//struct TreeNode* searchBST(struct TreeNode* root, int k)
-//{
-//    if (!root)return nullptr;
-//    if (root->data == k)return root;
-//    if (k < root->data)
-//    {
-//        if (root->left == nullptr)
-//        {
-//            TreeNode* node = new TreeNode;
-//            node->data = k;
-//            root->left = node;
-//            node->left = nullptr, node->right = nullptr;
-//            return node;
-//        }
-//        return searchBST(root->left, k);
-//    }
-//        
-//    else
-//    {
-//        if (root->right == nullptr)
-//        {
-//            TreeNode* node = new TreeNode;
-//            node->data = k;
-//            node->left = nullptr, node->right = nullptr;
-//            root->right = node;
-//            
-//            return node;
-//        }
-//        
-//        return searchBST(root->right, k);
-//    }
-//        
-//}
 
 #pragma region 串的匹配KMP算法
 
@@ -1166,10 +1368,137 @@ int KMP(char a[], int n, char b[], int m) {
 }
 #pragma endregion
 
+
+#pragma region k路归并
+/* ============ 1. 递归分治版 k 路归并排序（内存中） ============ */
+
+// k 个有序段归并（最小堆，O(n log k)）
+vector<int> kMerge(const vector<vector<int>>& parts) {
+    struct Node { int val, i, nxt; };
+    auto cmp = [](const Node& a, const Node& b) { return a.val > b.val; };
+    priority_queue<Node, vector<Node>, decltype(cmp)> pq(cmp);
+
+    for (int i = 0; i < (int)parts.size(); ++i)
+        if (!parts[i].empty()) pq.push({ parts[i][0], i, 1 });
+
+    vector<int> out;
+    while (!pq.empty()) {
+        Node cur = pq.top(); pq.pop();
+        out.push_back(cur.val);
+        if (cur.nxt < (int)parts[cur.i].size())
+            pq.push({ parts[cur.i][cur.nxt], cur.i, cur.nxt + 1 });
+    }
+    return out;
+}
+
+vector<int> kMergeSort(const vector<int>& arr, int k) {
+    int n = arr.size();
+    if (n <= 1 || k <= 1) return arr;
+
+    int size = (n + k - 1) / k;                       // 每份大小 ceil(n/k)
+    vector<vector<int>> parts;
+    for (int i = 0; i < n; i += size) {
+        int len = min(size, n - i);
+        parts.emplace_back(arr.begin() + i, arr.begin() + i + len);
+    }
+    for (auto& p : parts) p = kMergeSort(p, k);        // 递归排序各段
+    return kMerge(parts);
+}
+
+/* ============ 2. 败者树版 k 路归并（外部排序核心） ============ */
+
+const int INF = INT_MAX;
+class LoserTree {
+    int k;
+    vector<int> key;   // 大小为 2*k，叶子关键字存放在 [k, 2k-1]
+    vector<int> ls;    // 大小为 k，内部节点 ls[1..k-1] 存败者编号，ls[0] 存冠军
+public:
+    explicit LoserTree(int k) : k(k), key(2 * k, INF), ls(k, 0) {}
+
+    // 从第 s 路（0 <= s < k）向上调整
+    void adjust(int s) {
+        int t = (s + k) / 2;          // 找到父节点
+        while (t > 0) {
+            // 此时 s 为当前胜者，ls[t] 为当前节点上的败者
+            if (key[s + k] > key[ls[t] + k]) {
+                swap(s, ls[t]);       // 败者留在 ls[t]，胜者 s 继续往上比
+            }
+            t /= 2;
+        }
+        ls[0] = s;                    // 最后的胜者记在根节点（冠军）
+    }
+
+    // 建树
+    void build(const vector<int>& keys) {
+        // 1. 将传入的 k 个关键字放入叶子位置 [k, 2k-1]
+        for (int i = 0; i < k; ++i) {
+            key[i + k] = keys[i];
+        }
+        // 2. 内部节点初始化全部指向 0 号叶子（此时 0 号叶子值为 INF）
+        fill(ls.begin(), ls.end(), 0);
+        // 3. 从下往上（或从后往前）依次调整，建立初始败者树
+        for (int i = k - 1; i >= 0; --i) {
+            adjust(i);
+        }
+    }
+
+    // 获取当前冠军路号
+    int winner() const {
+        return ls[0];
+    }
+
+    // 获取第 s 路的关键字
+    int keyOf(int s) const {
+        return key[s + k];
+    }
+
+    // 替换第 s 路的关键字并重新调整
+    void replace(int s, int nk) {
+        key[s + k] = nk;
+        adjust(s);
+    }
+};
+
+// k 个有序段归并成一个有序序列
+vector<int> kWayMerge(const vector<vector<int>>& runs, int k) {
+    LoserTree lt(k);
+    vector<int> ptr(k, 0), keys(k, INF);
+
+    for (int i = 0; i < k && i < (int)runs.size(); ++i) {
+        if (!runs[i].empty()) {
+            keys[i] = runs[i][0];
+        }
+    }
+    lt.build(keys);
+
+    vector<int> out;
+    while (true) {
+        int w = lt.winner();
+        if (lt.keyOf(w) == INF) break;   // 所有路都取完
+
+        out.push_back(runs[w][ptr[w]]);
+        ++ptr[w];
+
+        int nk = (ptr[w] < (int)runs[w].size()) ? runs[w][ptr[w]] : INF;
+        lt.replace(w, nk);               // 替换并调整
+    }
+    return out;
+}
+
+/* ============ 测试 ============ */
+
+bool check(const vector<int>& v) {
+    vector<int> e = v;
+    sort(e.begin(), e.end());
+    return v == e;
+}
+#pragma endregion
+
 int testA[MaxSize];
 void InitMyUFS(int k)
 {
-    for (int i = 0; i < MaxSize; ++i) testA[i] = -1;
+    // 修正：只初始化前 k 个元素
+    for (int i = 0; i < k; ++i) testA[i] = -1;
 }
 int MyFind(int k)
 {
@@ -1202,8 +1531,52 @@ bool MyUnion(int a, int b)
         testA[rootB] += testA[rootA];
         testA[rootA] = rootB;
     }
+    return true; // 修正：加上返回值
 }
 
+/// <summary>
+/// 并查集判环
+/// </summary>
+/// <param name="n"></param>
+/// <param name="G"></param>
+/// <returns></returns>
+bool HasCycle_Matrix(int n, int G[][MaxSize])
+{
+    InitMyUFS(n); // 初始化 n 个顶点
+
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) { // 只看上三角，无向图去重
+            if (G[i][j] == 1) { // 存在一条边
+                if (!MyUnion(i, j)) {
+                    // 如果合并失败，说明 i 和 j 已经在同一个集合里，成环！
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// 定义边的结构体
+struct Edge {
+    int u, v;
+};
+
+bool HasCycle_Edges(int n, vector<Edge>& edges)
+{
+    InitMyUFS(n);
+
+    for (int i = 0; i < edges.size(); i++) {
+        int u = edges[i].u;
+        int v = edges[i].v;
+
+        // 尝试合并边的两个顶点
+        if (!MyUnion(u, v)) {
+            return true; // 合并失败，说明 u 和 v 已连通，存在环
+        }
+    }
+    return false;
+}
 int Mid(int a[], int b[], int L)
 {
     int p1 = 0, p2 = 0, c=0;
@@ -1237,9 +1610,11 @@ void AbsOnly(LinkNode* head, int n)
         if (tmp[abs(cur->data)] == 0)  tmp[abs(cur->data)] = 1; // 如果未出现过，将其在数组中对应绝对值下标位置处的值设为1，标记为已出现
         else
         {
-            LinkNode* nodenxt = cur->link; // 执行结点删除操作
+            LinkNode* delNode = cur;
+            node->link = delNode->link;
+            delNode->link = nullptr;
+            delete delNode;
             cur = node;
-            cur->link = nodenxt;
         }
     }
     ////////!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!注意释放内存！！！！！！！！！！！
@@ -1256,7 +1631,7 @@ void printFloatBitsManual(float f) {
     std::cout << std::endl;
 }
 
-int fada() {
+void main231412() {
     
 #pragma region  并查集
     //Init(); // 初始状态已在内部打印
@@ -1377,11 +1752,113 @@ int fada() {
 //TestOne("全负数", { -5, -1, -9, -3, -7, -2, -8, -4, -6 });
 
 
-int a[10] = {3, 1, 2, 8, 2, 9, 3, 2, 1, 8};
-int* res = new int[10]();
-CountSort(a, res, 10, 10);
+//int a[10] = {3, 1, 2, 8, 2, 9, 3, 2, 1, 8};
+//int a1[15] = {3, 1, 2, 8, 2, 9, 3, 2, 1, 8, 213, 22, 32, 11, 45};
+//int* res = new int[10]();
+////CountSort(a, res, 10, 10);
+//quicksort(a1, 0, 14);
+////for (int i = 0; i < 10; ++i) cout << res[i] << " ";
+//for (int i = 0; i < 15; ++i) cout << a1[i] << " ";
 
-for (int i = 0; i < 10; ++i) cout << res[i] << " ";
+////==============================================================//
+//    // 案例 1：十字链表（有向图，8 个顶点，12 条弧）
+//    //
+//    //   A -> B,  A -> C
+//    //   B -> D,  B -> E
+//    //   C -> D,  C -> F
+//    //   D -> E
+//    //   E -> F,  E -> H
+//    //   F -> G
+//    //   G -> H
+//    //   H -> A
+//    //==============================================================//
+//{
+//    vector<char> vd = { 'A','B','C','D','E','F','G','H' };
+//    vector<vector<int>> oe = {
+//        {0,1},{0,2},          // A->B, A->C
+//        {1,3},{1,4},          // B->D, B->E
+//        {2,3},{2,5},          // C->D, C->F
+//        {3,4},                // D->E
+//        {4,5},{4,7},          // E->F, E->H
+//        {5,6},                // F->G
+//        {6,7},                // G->H
+//        {7,0}                 // H->A
+//    };
+//
+//    OLGraph OL;
+//    CreateOLGraph(OL, vd, oe);
+//
+//    cout << "========== 十字链表测试（8 顶点 12 弧） ==========" << endl;
+//    CountOLGin(OL, 1);        // 入度
+//    cout << endl;
+//    CountOLGin(OL, 0);        // 出度
+//    cout << endl;
+//
+//    // 期望结果（校验用）：
+//    //   出度: A=2 B=2 C=2 D=1 E=2 F=1 G=1 H=1   (合计 12)
+//    //   入度: A=1 B=1 C=1 D=2 E=2 F=2 G=1 H=2   (合计 12)
+//}
+//
+////==============================================================//
+//// 案例 2：邻接多重表（无向图，8 个顶点，11 条边）
+////
+////   A-B, A-C, A-H
+////   B-D, B-E
+////   C-D, C-F
+////   D-E
+////   E-F
+////   F-G
+////   G-H
+////==============================================================//
+//{
+//    vector<char> vd = { 'A','B','C','D','E','F','G','H' };
+//    vector<vector<int>> ae = {
+//        {0,1},{0,2},{0,7},    // A-B A-C A-H
+//        {1,3},{1,4},          // B-D B-E
+//        {2,3},{2,5},          // C-D C-F
+//        {3,4},                // D-E
+//        {4,5},                // E-F
+//        {5,6},                // F-G
+//        {6,7}                 // G-H
+//    };
+//
+//    AMLGraph AM;
+//    CreateAMLGraph(AM, vd, ae);
+//
+//    cout << "========== 邻接多重表测试（8 顶点 11 边） ==========" << endl;
+//    AMLG(AM);
+//    cout << endl;
 
-return 0;
+    // 期望每个顶点的度数：
+    //   A=3  B=3  C=3  D=3  E=3  F=3  G=2  H=2   (合计 22 = 11*2)
+
+mt19937 rng(42);
+
+// 测试 1：递归分治版
+for (int n : {0, 1, 7, 16, 97, 1000}) {
+    vector<int> a(n);
+    for (int& x : a) x = rng() % 1000;
+    for (int k : {2, 3, 4, 5, 8}) {
+        vector<int> r = kMergeSort(a, k);
+        cout << "kMergeSort n=" << n << " k=" << k
+            << " : " << (check(r) ? "OK" : "FAIL") << "\n";
+    }
+}
+
+// 测试 2：败者树版 5 路归并
+vector<vector<int>> runs = { {1,5,9,13}, {2,6,10}, {3,7,11,15}, {4,8,12}, {0} };
+vector<int> res = kWayMerge(runs, 5);
+cout << "\nkWayMerge(5路) 结果: ";
+for (int x : res) cout << x << " ";
+cout << "\n是否有序: " << (check(res) ? "OK" : "FAIL") << "\n";
+
+// 测试 3：败者树版随机多段归并
+for (int k : {2, 4, 8}) {
+    vector<vector<int>> rs(k);
+    for (int i = 0; i < 200; ++i) rs[i % k].push_back(rng() % 10000);
+    for (auto& r : rs) sort(r.begin(), r.end());
+    vector<int> out = kWayMerge(rs, k);
+    cout << "kWayMerge k=" << k << " 总数=" << out.size()
+        << " : " << (check(out) ? "OK" : "FAIL") << "\n";
+}
 }
